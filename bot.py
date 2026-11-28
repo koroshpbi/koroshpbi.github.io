@@ -1,69 +1,30 @@
-import os, csv, time
+import os, csv, json, sys
 from datetime import datetime, timezone
 import requests
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHANNEL = os.environ["CHANNEL_ID"]
 
-BASE = "https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/"
-
-# هر آیتم: (کلید تاریخچه، اسم نمایشی، فایل، کلید داخل JSON)
+# (کلید، اسم نمایشی)
 GROUPS = [
-    ("💵 ارز", [
-        ("usd", "دلار", "fiat.json", "usd"),
-    ]),
-    ("🥇 طلا", [
-        ("abshodeh", "آبشده (مثقال)", "gold.json", "abshodeh"),
-        ("g18", "طلای ۱۸ عیار (گرم)", "gold.json", "18ayar"),
-    ]),
-    ("🪙 سکه", [
-        ("sekkeh", "امامی", "gold.json", "sekkeh"),
-        ("bahar", "بهار آزادی", "gold.json", "bahar"),
-        ("nim", "نیم‌سکه", "gold.json", "nim"),
-        ("rob", "ربع‌سکه", "gold.json", "rob"),
-        ("gerami", "گرمی", "gold.json", "gerami"),
-    ]),
+    ("💵 ارز", [("usd", "دلار")]),
+    ("🥇 طلا", [("abshodeh", "آبشده (مثقال)"), ("g18", "طلای ۱۸ عیار (گرم)")]),
+    ("🪙 سکه", [("sekkeh", "امامی"), ("bahar", "بهار آزادی"),
+               ("nim", "نیم‌سکه"), ("rob", "ربع‌سکه"), ("gerami", "گرمی")]),
 ]
-ALL = [it for _, items in GROUPS for it in items]
-KEYS = [it[0] for it in ALL]
-STALE_HOURS = 12      # اگر قیمت بیش از این مدت تغییر نکرده باشد، ⚠️ می‌خورد
+KEYS = [k for _, items in GROUPS for k, _ in items]
 HISTORY = "history.csv"
 
 
-def _ts(item):
-    ts = float(item.get("date") or 0)
-    return ts / 1000 if ts > 1e11 else ts
-
-
-def fetch_prices():
-    files = {}
-    for _, _, fname, _ in ALL:
-        if fname not in files:
-            r = requests.get(BASE + fname, timeout=30)
-            r.raise_for_status()
-            files[fname] = r.json()
-    out = {}
-    for key, _, fname, jkey in ALL:
-        item = files[fname].get(jkey)
-        if not item or item.get("value") is None:
-            continue
-        out[key] = (float(item["value"]), _ts(item))
-    return out
-
-
-def age_text(ts):
-    if not ts:
-        return "زمان نامشخص"
-    hours = (time.time() - ts) / 3600
-    if hours < 1:
-        return "کمتر از ۱ ساعت پیش"
-    if hours < 48:
-        return f"{int(hours)} ساعت پیش"
-    return f"{int(hours // 24)} روز پیش"
+def load_prices():
+    try:
+        with open("prices.json", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
 
 
 def save_history(prices):
-    """تاریخچه را بی‌صدا ذخیره می‌کنیم تا بعداً اگر خواستید تحلیل اضافه شود."""
     header = ["time", *KEYS]
     if os.path.exists(HISTORY):
         with open(HISTORY, encoding="utf-8") as f:
@@ -76,26 +37,27 @@ def save_history(prices):
         if new:
             w.writerow(header)
         w.writerow([datetime.now(timezone.utc).isoformat(),
-                    *[prices[k][0] if k in prices else None for k in KEYS]])
+                    *[prices[k]["toman"] if k in prices else None for k in KEYS]])
 
 
 def build_message(prices):
     lines = ["📊 <b>قیمت‌های بازار ایران (تومان)</b>", ""]
     for title, items in GROUPS:
-        present = [prices[it[0]] for it in items if it[0] in prices]
+        present = [prices[k] for k, _ in items if k in prices]
         header = f"<b>{title}</b>"
-        if present:
-            newest = max(p[1] for p in present)
-            stale = newest and (time.time() - newest) / 3600 > STALE_HOURS
-            header += f"  ⏱ {age_text(newest)}" + (" ⚠️" if stale else "")
+        times = [p["time"] for p in present if p.get("time")]
+        if times:
+            header += f"  ⏱ {times[0]}"
+        if any(p.get("stale") for p in present):
+            header += " ⚠️"
         lines.append(header)
-        for key, label, _, _ in items:
-            if key in prices:
-                lines.append(f"{label}: {prices[key][0]:,.0f}")
+        for k, label in items:
+            if k in prices:
+                lines.append(f"{label}: {prices[k]['toman']:,.0f}")
             else:
                 lines.append(f"{label}: نامشخص")
         lines.append("")
-    lines.append("منبع: Navasan")
+    lines.append("منبع: tgju.org")
     return "\n".join(lines)
 
 
@@ -109,8 +71,10 @@ def send(text):
 
 
 if __name__ == "__main__":
-    prices = fetch_prices()
+    prices = load_prices()
     if not prices:
-        raise SystemExit("هیچ قیمتی از منبع خوانده نشد؛ پیامی ارسال نشد.")
+        sys.exit("قیمتی دریافت نشده؛ پیامی ارسال نشد.")
+    if all(p.get("stale") for p in prices.values()):
+        sys.exit("همه‌ی قیمت‌ها کهنه‌اند؛ پیامی ارسال نشد.")
     save_history(prices)
     send(build_message(prices))
