@@ -1,4 +1,4 @@
-import os, csv, json, sys
+import os, csv, json, sys, html
 from datetime import datetime, timezone
 import requests
 
@@ -45,9 +45,9 @@ def build_message(prices):
     for title, items in GROUPS:
         present = [prices[k] for k, _ in items if k in prices]
         header = f"<b>{title}</b>"
-        times = [p["time"] for p in present if p.get("time")]
+        times = [str(p["time"]) for p in present if p.get("time")]
         if times:
-            header += f"  ⏱ {times[0]}"
+            header += "  ⏱ " + html.escape(times[0][:40])
         if any(p.get("stale") for p in present):
             header += " ⚠️"
         lines.append(header)
@@ -64,10 +64,15 @@ def build_message(prices):
 def send(text):
     r = requests.post(
         f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-        data={"chat_id": CHANNEL, "text": text, "parse_mode": "HTML"},
+        data={"chat_id": CHANNEL, "text": text[:4000], "parse_mode": "HTML"},
         timeout=30,
     )
-    r.raise_for_status()
+    if not r.ok:
+        # دلیل دقیق خطا را از تلگرام نشان می‌دهیم (توکن در لاگ نمی‌آید)
+        print("خطای تلگرام:", r.status_code, r.text, flush=True)
+        print("--- متن پیام که ارسال شد ---", flush=True)
+        print(text, flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
