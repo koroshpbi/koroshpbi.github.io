@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طلافروشی | طلای نو و دست‌دوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ea;--card:#fffdf7;--ink:#2a2112;--mut:#7a6a49;--gold:#b8892b;--gold2:#e9c56f;--line:#eadfc4;--tick:#2a2112;--tickink:#f4dfa4;--hero1:#fff3cf;--hero2:#f3d98f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f}}
+:root[data-theme="dark"]{--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f}
+html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--tick);z-index:10}
+a{color:inherit;text-decoration:none}
+.tick{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--tick);color:var(--tickink);display:flex;gap:10px;overflow-x:auto;padding:8px 12px;align-items:center;white-space:nowrap}
+.tick .chip{background:rgba(255,255,255,.08);border:1px solid rgba(233,197,111,.35);border-radius:999px;padding:2px 12px;font-size:13px}
+.tick b{font-weight:800;margin-inline-start:6px}
+.tick .st{font-size:12px;opacity:.8;margin-inline-start:auto}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));padding:48px 18px 56px;text-align:center;position:relative}
+.hero h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;font-weight:800;background:linear-gradient(90deg,var(--gold),#7a5410,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:560px;margin:0 auto 22px}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;padding:10px 22px;border-radius:12px;margin:4px}
+.b1{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503}
+.b2{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.theme{position:absolute;top:12px;inset-inline-start:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+main{max-width:1050px;margin:0 auto;padding:0 16px}
+section{padding:36px 0}
+h2{font-size:24px;margin:0 0 14px}
+h2::after{content:"";display:block;width:56px;height:3px;margin-top:6px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:3px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.tab.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503;border-color:transparent;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(184,137,43,.18)}
+.pic{height:130px;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle at 30% 20%,var(--hero1),var(--hero2))}
+.pic img{width:100%;height:100%;object-fit:cover}
+.cb{padding:12px 14px}
+.cb h3{margin:0;font-size:16px}
+.meta{color:var(--mut);font-size:13px}
+.price{font-weight:800;color:var(--gold);font-size:18px;margin:6px 0}
+.cb a{display:block;text-align:center;padding:7px;border-radius:10px;border:1.5px solid var(--gold);color:var(--gold);font-size:14px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.box b{display:block;color:var(--gold);margin-bottom:4px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:560px;overflow:hidden}
+.msgs{height:280px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:8px 12px;border-radius:14px;font-size:14px;white-space:pre-line}
+.m.bot{background:var(--line);align-self:flex-start;border-end-start-radius:4px}
+.m.me{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503;align-self:flex-end;border-end-end-radius:4px}
+.qs{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.qs button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
+.row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.row input{flex:1;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}.calc select,.calc input{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.res{grid-column:1/-1;font-size:22px;font-weight:800;color:var(--gold)}[hidden]{display:none!important}.del{margin-top:6px;width:100%;border:0;background:#d62828;color:#fff;border-radius:8px;padding:5px;font:inherit;cursor:pointer}.tag{background:#d62828;color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-inline-start:8px;vertical-align:middle}
+.notice{display:block;direction:ltr;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1d1503;font-size:14px;font-weight:600;padding:6px 0;min-height:36px;transition:opacity .4s}
+.notice.off{opacity:0;pointer-events:none}
+.notice span{display:inline-block;padding:0 100%;direction:rtl}
+@keyframes mv{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.notice{white-space:normal;text-align:center}.notice span{padding:0 12px}}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
+</style>
+</head>
+<body>
+<div class="tick" id="tick"></div>
+<a class="notice off" id="notice" target="_blank" rel="noopener"><span id="noticeT"></span></a>
+
+<header class="hero">
+  <button class="theme" id="theme" aria-label="تغییر تم">🌓</button>
+  <h1 id="shopName"></h1>
+  <p>خرید و فروش طلای نو و دست‌دوم با قیمت روز و شفاف. قیمت‌ها هر ساعت به‌روز می‌شوند.</p>
+  <a class="btn b1" id="callBtn" href="#">تماس بگیرید</a>
+  <a class="btn b2" id="tgBtn" href="#" target="_blank" rel="noopener">کانال تلگرام</a>
+</header>
+
+<main>
+  <section id="shop">
+    <h2>محصولات</h2>
+    <div class="tabs">
+      <button class="tab on" data-t="new">طلای نو</button>
+      <button class="tab" data-t="used">طلای دست‌دوم</button>
+      <button class="tab" data-t="coin">سکه و آبشده</button>
+    </div>
+    <p class="note" id="note"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="calc">
+    <h2>محاسبه قیمت کار</h2>
+    <div class="box calc">
+      <label>مدل کار<select id="cCat"></select></label>
+      <label>وضعیت<select id="cCond"><option value="new">نو</option><option value="used">دست‌دوم</option></select></label>
+      <label>وزن (گرم)<input id="cW" type="number" min="0" step="0.01" inputmode="decimal" value="5"></label>
+      <div class="res"><span id="cRes"></span><span class="tag" id="cTag" hidden>بدون اجرت</span><div class="meta" id="cDet"></div></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>ارتباط و آدرس</h2>
+    <div class="info">
+      <div class="box"><b>📞 تلفن</b><a id="phone" href="#"></a></div>
+      <div class="box"><b>✈️ تلگرام</b><a id="tg" href="#" target="_blank" rel="noopener"></a></div>
+      <div class="box"><b>📍 آدرس مغازه</b><span id="addr"></span><br><a class="btn b2" id="map" href="#" target="_blank" rel="noopener">مسیریابی</a></div>
+      <div class="box"><b>🕒 ساعت کاری</b><span id="hours"></span></div>
+    </div>
+  </section>
+
+  <section id="chatSec">
+    <h2>گفتگو با ما</h2>
+    <div class="chat">
+      <div class="msgs" id="msgs"></div>
+      <div class="qs" id="qs"></div>
+      <div class="row"><input id="inp" placeholder="پیام خود را بنویسید…"><button class="btn b1" id="send" style="margin:0">ارسال</button></div>
+    </div>
+  </section>
+</main>
+<footer>قیمت‌ها اطلاع‌رسانی‌اند و برای خرید نهایی با فروشگاه هماهنگ کنید.</footer>
+
+<script>
+/* ===== تنظیمات: این بخش را با اطلاعات خودتان عوض کنید ===== */
+const C={
+  shop:"جواهری کورش (طلای پنجه باشی)",
+  notice:"✨ توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi 🌟",
+  phone:"+989181617968", phoneShow:"۰۹۱۸ ۱۶۱ ۷۹۶۸",
+  tg:"koroshpbi", wa:"",
+  address:"ساوه، بازار سرپوشیده، نبش گذر البرز",
+  mapUrl:"https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it",
+  hours:"هر روز، ۹ صبح تا ۹ شب",
+  /* (قدیمی، استفاده نمی‌شود) فرمول موقت: نو = وزن × قیمت گرم × (۱+اجرت٪) × (۱+سود٪) ، دست‌دوم = وزن × قیمت گرم × (۱−کسر٪) */
+  /* فرمول: قیمت = طلای خام × وزن × (۱ + پایه٪ + اجرت٪) ؛ اجرت فقط برای طلای نو است */
+  f:{base:7},
+  cats:[
+    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
+    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,e:"🥇"},
+    {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
+  ],
+  samples:[ /* نمونه‌های اولیه؛ استفاده نمی‌شود */
+    {n:"انگشتر ساده",c:"ring",t:"new",w:4.5},
+    {n:"دستبند زنجیری",c:"bracelet",t:"new",w:8},
+    {n:"نیم‌ست طرح قلب",c:"halfset",t:"new",w:14},
+    {n:"النگوی ساده",c:"bangle",t:"new",w:15},
+    {n:"انگشتر مردانه",c:"ring",t:"used",w:5.2},
+    {n:"دستبند ایتالیایی",c:"bracelet",t:"used",w:7},
+    {n:"نیم‌ست کلاسیک",c:"halfset",t:"used",w:12},
+    {n:"النگوی ساده",c:"bangle",t:"used",w:16}
+  ]
+};
+/* قیمت‌های نمونه؛ اگر کنار این صفحه فایل prices.json باشد هر ساعت از آن خوانده می‌شود */
+let P={usd:{t:298700},g18:{t:26560300},abshodeh:{t:114645000},sekkeh:{t:268950000},bahar:{t:260460000},nim:{t:130000000},rob:{t:66000000},gerami:{t:38000000}};
+let live=false,tab="new";
+const TK=[["usd","دلار"],["g18","طلای ۱۸ (گرم)"],["abshodeh","آبشده"],["sekkeh","سکه امامی"],["bahar","بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","گرمی"]];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("fa-IR");
+
+function catOf(c){return C.cats.find(x=>x.id===c)||C.cats[0]}
+function isSpecial(c){const k=catOf(c);return k.key!=null||k.fixed!=null}
+function calc(c,t,w){
+  const k=catOf(c);
+  if(k.key){const p=P[k.key]?P[k.key].t:NaN;return{pct:0,raw:p,price:p}}
+  const raw=P.g18.t*w,pct=k.fixed!=null?k.fixed:C.f.base+(t==="new"?k.extra:0);
+  return{pct:pct,raw:raw,price:Math.round(raw*(1+pct/100)/1000)*1000};
+}
+function priceOf(it){return calc(it.c,it.t,it.w).price}
+function renderTick(){
+  $("tick").innerHTML=TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
+}
+function renderGrid(){
+  if(window.runCalc)runCalc();
+
+  $("grid").innerHTML=(works.filter(inTab).length?"":'<p class="note">هنوز نمونه‌کاری ثبت نشده است.</p>')+works.filter(inTab).map(i=>`<div class="card"><div class="pic">${i.img?`<img src="${esc(i.img)}" alt="">`:catOf(i.c).e}</div><div class="cb"><h3>${esc(i.n)}</h3>${metaHtml(i)}${priceHtml(i)}</div></div>`).join("");
+}
+async function load(){
+  try{
+    const r=await fetch("prices.json?_="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time}}
+    if(N.g18){P=N;live=true}
+  }catch(e){}
+  renderTick();renderGrid();
+}
+
+/* ===== پر کردن اطلاعات ===== */
+$("shopName").textContent=C.shop;
+document.title=C.shop+" | طلای نو و دست‌دوم";
+$("callBtn").href="tel:"+C.phone;
+$("tgBtn").href=$("tg").href="https://t.me/"+C.tg;
+$("tg").textContent="@"+C.tg;
+$("phone").href="tel:"+C.phone;$("phone").textContent=C.phoneShow;
+$("addr").textContent=C.address;
+$("map").href=C.mapUrl;
+$("hours").textContent=C.hours;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  renderGrid();
+});
+$("theme").onclick=()=>{
+  const d=document.documentElement,dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur=d.dataset.theme||(dark?"dark":"light");
+  d.dataset.theme=cur==="dark"?"light":"dark";
+};
+
+/* ===== ماشین‌حساب ===== */
+function runCalc(){
+  const c=$("cCat").value,t=$("cCond").value,w=parseFloat($("cW").value)||0,k=catOf(c),r=calc(c,t,w);
+  const ok=k.key?isFinite(r.price):w>0;
+  $("cRes").textContent=ok?fmt(r.price)+" تومان":"وزن را وارد کنید";
+  $("cTag").hidden=!(t==="used"&&!isSpecial(c));
+  $("cDet").textContent="";
+}
+$("cCat").innerHTML=C.cats.map(x=>`<option value="${x.id}">${x.n}</option>`).join("");
+["cCat","cCond","cW"].forEach(id=>{$(id).oninput=runCalc;$(id).onchange=runCalc});
+
+/* ===== چت ===== */
+const msgs=$("msgs");
+function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function reply(q){
+  if(/قیمت|نرخ|چند/.test(q))return `طلای ۱۸ عیار هر گرم: ${fmt(P.g18.t)} تومان\nسکه امامی: ${fmt(P.sekkeh.t)} تومان\nدلار: ${fmt(P.usd.t)} تومان`;
+  if(/آدرس|کجا|مسیر/.test(q))return "آدرس ما: "+C.address;
+  if(/ساعت|باز|کی/.test(q))return "ساعت کاری: "+C.hours;
+  return null;
+}
+function ask(q){
+  if(!q.trim())return;
+  add(q,"me");
+  const r=reply(q);
+  if(r){add(r,"bot");return}
+  const b=add("پیام شما را در تلگرام برای ما بفرستید تا همکارانمان سریع پاسخ دهند. متن شما کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید.","bot");
+  try{navigator.clipboard.writeText(q)}catch(e){}
+  const a=document.createElement("a");a.className="btn b1";a.target="_blank";a.rel="noopener";a.textContent="باز کردن تلگرام";a.href="https://t.me/"+C.tg;b.appendChild(document.createElement("br"));b.appendChild(a);
+  if(C.wa){const w=document.createElement("a");w.className="btn b2";w.target="_blank";w.rel="noopener";w.textContent="واتس‌اپ";w.href="https://wa.me/"+C.wa+"?text="+encodeURIComponent(q);b.appendChild(w)}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+add("سلام 👋 به "+C.shop+" خوش آمدید. چطور کمک کنم؟","bot");
+$("qs").innerHTML=["قیمت امروز","آدرس مغازه","ساعت کاری"].map(q=>`<button>${q}</button>`).join("");
+$("qs").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));
+$("send").onclick=()=>{ask($("inp").value);$("inp").value=""};
+$("inp").onkeydown=e=>{if(e.key==="Enter"){ask($("inp").value);$("inp").value=""}};
+
+/* ===== نمونه‌کارها (از works.json) ===== */
+let works=[];
+function inTab(i){const s=isSpecial(i.c);return tab==="coin"?s:(!s&&i.t===tab)}
+function metaHtml(i){
+  const s=isSpecial(i.c);
+  return '<div class="meta">'+catOf(i.c).n+(i.w>0?" · "+fmt(i.w)+" گرم":"")+(!s&&i.t==="used"?' <span class="tag">بدون اجرت</span>':"")+'</div>';
+}
+function priceHtml(i){
+  if(i.sold)return '<div class="price"><span class="tag" style="margin:0">فروخته شد</span></div>';
+  const p=priceOf(i);
+  return '<div class="price">'+(isFinite(p)&&p>0?fmt(p)+" تومان":"—")+'</div><a class="ord" data-id="'+esc(i.id)+'" href="https://t.me/'+C.tg+'" target="_blank" rel="noopener">سفارش در تلگرام</a>';
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function orderCopy(it){
+  const k=catOf(it.c),sp=isSpecial(it.c);
+  const txt="سلام 👋 این کار را می‌خواهم:\n"+it.n+" ("+k.n+(sp?"":(it.t==="used"?" دست‌دوم":" نو"))+")"+(it.w>0?"\nوزن: "+fmt(it.w)+" گرم":"")+"\nقیمت امروز: "+fmt(priceOf(it))+" تومان";
+  try{navigator.clipboard.writeText(txt)}catch(e){}
+  let t=$("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin:auto;max-width:420px;background:var(--tick);color:var(--tickink);padding:10px 14px;border-radius:12px;text-align:center;z-index:20;font-size:14px";document.body.appendChild(t)}
+  t.textContent="متن سفارش کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید ✅";
+  t.hidden=false;setTimeout(()=>{t.hidden=true},6000);
+}
+$("grid").onclick=e=>{const o=e.target.closest(".ord");if(!o)return;const it=works.find(x=>x.id===o.dataset.id);if(it)orderCopy(it)};
+async function loadWorks(){try{const r=await fetch("works.json?_="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))works=j}}catch(e){}renderGrid()}
+/* ===== اطلاعیه متحرک ===== */
+(function(){
+  const n=$("notice"),s=$("noticeT");
+  s.textContent=C.notice;n.href="https://t.me/"+C.tg;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){n.classList.remove("off");return}
+  const D=Math.max(14,Math.round(C.notice.length/7));
+  function run(){
+    n.classList.remove("off");
+    s.style.animation="none";void s.offsetWidth;
+    s.style.animation="mv "+D+"s linear 1";
+    s.onanimationend=()=>{n.classList.add("off");setTimeout(run,8000)};
+  }
+  setTimeout(run,1500);
+})();
+renderTick();renderGrid();load();loadWorks();setInterval(()=>{load();loadWorks()},3600000);
+</script>
+</body>
+</html>
