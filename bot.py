@@ -1,4 +1,4 @@
-import os, csv, json, sys, html
+import os, csv, json, sys, html, time
 from datetime import datetime, timezone
 import requests
 
@@ -14,6 +14,8 @@ GROUPS = [
 ]
 KEYS = [k for _, items in GROUPS for k, _ in items]
 HISTORY = "history.csv"
+LAST = "last_post.txt"        # زمان آخرین ارسال موفق
+MIN_GAP = 50 * 60              # حداقل فاصله بین دو پیام (ثانیه)
 
 
 def load_prices():
@@ -76,6 +78,13 @@ def send(text):
 
 
 if __name__ == "__main__":
+    try:
+        last = float(open(LAST).read().strip())
+    except Exception:
+        last = 0
+    if time.time() - last < MIN_GAP:
+        print("آخرین پیام کمتر از ۵۰ دقیقه پیش ارسال شده؛ این بار پیامی نمی‌رود.")
+        sys.exit(0)
     prices = load_prices()
     if not prices:
         sys.exit("قیمتی دریافت نشده؛ پیامی ارسال نشد.")
@@ -83,3 +92,5 @@ if __name__ == "__main__":
         sys.exit("همه‌ی قیمت‌ها کهنه‌اند؛ پیامی ارسال نشد.")
     save_history(prices)
     send(build_message(prices))
+    with open(LAST, "w") as f:
+        f.write(str(time.time()))
