@@ -71,6 +71,7 @@ h2::after{content:"";display:block;width:56px;height:3px;margin-top:6px;backgrou
 #lb button{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;width:44px;height:44px;border-radius:50%;cursor:pointer}
 #lbx{top:calc(14px + env(safe-area-inset-top,0px));inset-inline-start:14px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}
 #lbc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:14px}
+.tick .chip.buy{background:rgba(233,197,111,.3);border-color:var(--gold2)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
 </style>
 </head>
@@ -104,6 +105,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
       <label>مدل کار<select id="cCat"></select></label>
       <label>وضعیت<select id="cCond"><option value="new">نو</option><option value="used">دست‌دوم</option></select></label>
       <label>وزن (گرم)<input id="cW" type="number" min="0" step="0.01" inputmode="decimal" value="5"></label>
+      <label>عیار<input id="cK" type="number" min="1" max="1000" step="0.1" inputmode="decimal" value="750" list="kl"><datalist id="kl"><option value="750"><option value="740"><option value="735"><option value="730"><option value="705"><option value="700"><option value="600"></datalist></label>
       <div class="res"><span id="cRes"></span><span class="tag" id="cTag" hidden>بدون اجرت</span><div class="meta" id="cDet"></div></div>
     </div>
   </section>
@@ -134,6 +136,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
 /* ===== تنظیمات: این بخش را با اطلاعات خودتان عوض کنید ===== */
 const C={
   shop:"جواهری کورش (طلای پنجه باشی)",
+  buyCut:150000,
   notice:"✨ توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi 🌟",
   phone:"+989181617968", phoneShow:"۰۹۱۸ ۱۶۱ ۷۹۶۸",
   tg:"koroshpbi", wa:"",
@@ -145,7 +148,7 @@ const C={
   f:{base:7},
   cats:[
     {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
-    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,e:"🥇"},
+    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,karat:true,e:"🥇"},
     {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
   ],
   samples:[ /* نمونه‌های اولیه؛ استفاده نمی‌شود */
@@ -165,18 +168,21 @@ let live=false,tab="new";
 const TK=[["usd","دلار"],["g18","طلای ۱۸ (گرم)"],["abshodeh","آبشده"],["sekkeh","سکه امامی"],["bahar","بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","گرمی"]];
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString("fa-IR");
+const fmtW=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:3});
 
 function catOf(c){return C.cats.find(x=>x.id===c)||C.cats[0]}
 function isSpecial(c){const k=catOf(c);return k.key!=null||k.fixed!=null}
-function calc(c,t,w){
+function calc(c,t,w,kr){
   const k=catOf(c);
   if(k.key){const p=P[k.key]?P[k.key].t:NaN;return{pct:0,raw:p,price:p}}
-  const raw=P.g18.t*w,pct=k.fixed!=null?k.fixed:C.f.base+(t==="new"?k.extra:0);
+  const w18=k.karat?w*(kr>0?kr:750)/750:w;
+  const raw=P.g18.t*w18,pct=k.fixed!=null?k.fixed:C.f.base+(t==="new"?k.extra:0);
   return{pct:pct,raw:raw,price:Math.round(raw*(1+pct/100)/1000)*1000};
 }
-function priceOf(it){return calc(it.c,it.t,it.w).price}
+function priceOf(it){return calc(it.c,it.t,it.w,it.k).price}
+function buyChip(){return P.g18?'<span class="chip buy">خرید ما از شما (گرم ۱۸): <b>'+fmt(P.g18.t-C.buyCut)+'</b></span>':""}
 function renderTick(){
-  $("tick").innerHTML=TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
+  $("tick").innerHTML=buyChip()+TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
 }
 function renderGrid(){
   if(window.runCalc)runCalc();
@@ -217,14 +223,18 @@ $("theme").onclick=()=>{
 
 /* ===== ماشین‌حساب ===== */
 function runCalc(){
-  const c=$("cCat").value,t=$("cCond").value,w=parseFloat($("cW").value)||0,k=catOf(c),r=calc(c,t,w);
+  const c=$("cCat").value,k=catOf(c),sp=isSpecial(c);
+  $("cCond").parentElement.hidden=sp;
+  $("cW").parentElement.hidden=!!k.key;
+  $("cK").parentElement.hidden=!k.karat;
+  const t=$("cCond").value,w=parseFloat($("cW").value)||0,kr=parseFloat($("cK").value)||750,r=calc(c,t,w,kr);
   const ok=k.key?isFinite(r.price):w>0;
   $("cRes").textContent=ok?fmt(r.price)+" تومان":"وزن را وارد کنید";
-  $("cTag").hidden=!(t==="used"&&!isSpecial(c));
+  $("cTag").hidden=!(t==="used"&&!sp);
   $("cDet").textContent="";
 }
 $("cCat").innerHTML=C.cats.map(x=>`<option value="${x.id}">${x.n}</option>`).join("");
-["cCat","cCond","cW"].forEach(id=>{$(id).oninput=runCalc;$(id).onchange=runCalc});
+["cCat","cCond","cW","cK"].forEach(id=>{$(id).oninput=runCalc;$(id).onchange=runCalc});
 
 /* ===== چت ===== */
 const msgs=$("msgs");
@@ -266,8 +276,8 @@ function lbMove(d){if(lbList.length>1){lbK=(lbK+d+lbList.length)%lbList.length;l
 function openLB(id){const w=works.find(x=>x.id===id);if(!w)return;lbList=imgsOf(w);if(!lbList.length)return;lbK=0;lbShow();$("lb").hidden=false}
 function inTab(i){const s=isSpecial(i.c);return tab==="coin"?s:(!s&&i.t===tab)}
 function metaHtml(i){
-  const s=isSpecial(i.c);
-  return '<div class="meta">'+catOf(i.c).n+(i.w>0?" · "+fmt(i.w)+" گرم":"")+(!s&&i.t==="used"?' <span class="tag">بدون اجرت</span>':"")+'</div>';
+  const k=catOf(i.c),s=isSpecial(i.c);
+  return '<div class="meta">'+k.n+(i.w>0?" · "+fmtW(i.w)+" گرم":"")+(k.karat?" · عیار "+fmt(i.k||750):"")+(!s&&i.t==="used"?' <span class="tag">بدون اجرت</span>':"")+'</div>';
 }
 function priceHtml(i){
   if(i.sold)return '<div class="price"><span class="tag" style="margin:0">فروخته شد</span></div>';
@@ -277,7 +287,7 @@ function priceHtml(i){
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function orderCopy(it){
   const k=catOf(it.c),sp=isSpecial(it.c);
-  const txt="سلام 👋 این کار را می‌خواهم:\n"+it.n+" ("+k.n+(sp?"":(it.t==="used"?" دست‌دوم":" نو"))+")"+(it.w>0?"\nوزن: "+fmt(it.w)+" گرم":"")+"\nقیمت امروز: "+fmt(priceOf(it))+" تومان";
+  const txt="سلام 👋 این کار را می‌خواهم:\n"+it.n+" ("+k.n+(sp?"":(it.t==="used"?" دست‌دوم":" نو"))+")"+(it.w>0?"\nوزن: "+fmtW(it.w)+" گرم":"")+(k.karat?"\nعیار: "+fmt(it.k||750):"")+"\nقیمت امروز: "+fmt(priceOf(it))+" تومان";
   try{navigator.clipboard.writeText(txt)}catch(e){}
   let t=$("toast");
   if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin:auto;max-width:420px;background:var(--tick);color:var(--tickink);padding:10px 14px;border-radius:12px;text-align:center;z-index:20;font-size:14px";document.body.appendChild(t)}
