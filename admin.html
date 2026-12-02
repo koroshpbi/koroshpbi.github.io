@@ -19,10 +19,10 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 18px;background:var(
 <label>نام کاربری گیت‌هاب</label><input id="own"><label>نام ریپو</label><input id="rep"></div>
 <div class="box"><h1>افزودن کار جدید</h1>
 <label>اسم کار</label><input id="n">
-<label>مدل</label><select id="c"><option value="ring">انگشتر</option><option value="bracelet">دستبند</option><option value="halfset">نیم‌ست</option><option value="bangle">النگو</option><option value="parsian">سکه پارسیان</option><option value="abshodeh">آبشده</option><option value="emami">سکه امامی</option><option value="bahar">سکه بهار آزادی</option><option value="nim">نیم‌سکه</option><option value="rob">ربع‌سکه</option><option value="gerami">سکه گرمی</option></select>
+<label>مدل</label><select id="c"><option value="ring">انگشتر</option><option value="bracelet">دستبند</option><option value="halfset">نیم‌ست</option><option value="chain">زنجیر</option><option value="plaque">پلاک</option><option value="bangle">النگو</option><option value="parsian">سکه پارسیان</option><option value="abshodeh">آبشده</option><option value="emami">سکه امامی</option><option value="bahar">سکه بهار آزادی</option><option value="nim">نیم‌سکه</option><option value="rob">ربع‌سکه</option><option value="gerami">سکه گرمی</option></select>
 <label>وضعیت</label><select id="t"><option value="new">نو</option><option value="used">دست‌دوم</option></select>
 <label>وزن (گرم)</label><input id="w" type="number" min="0" step="0.01" inputmode="decimal">
-<label>عکس</label><input id="f" type="file" accept="image/*">
+<label>عکس‌ها (می‌توانید چند عکس انتخاب کنید)</label><input id="f" type="file" accept="image/*" multiple>
 <button id="add">ثبت کار</button><div id="st"></div></div>
 <div class="box"><h1>کارهای ثبت‌شده</h1><div id="list"></div><button id="ref">نمایش لیست</button></div>
 </div>
@@ -41,11 +41,18 @@ async function api(p,m,b){
   if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));
   return r.json();
 }
+async function retry(fn){
+  let last;
+  for(let i=0;i<5;i++){
+    try{return await fn()}catch(e){last=e;if(!/^(409|422|500|502|503|504)/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1200*(i+1)))}
+  }
+  throw last;
+}
 const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
 const enc=s=>btoa(unescape(encodeURIComponent(s)));
 async function getWorks(){const f=await api("works.json");return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{sha:undefined,list:[]}}
 const putWorks=(list,sha,msg)=>api("works.json","PUT",{message:msg,content:enc(JSON.stringify(list,null,1)),sha});
-function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82).split(",")[1])};im.onerror=no;im.src=URL.createObjectURL(file)})}
+function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.88).split(",")[1])};im.onerror=no;im.src=URL.createObjectURL(file)})}
 function render(list){
   $("list").textContent="";
   if(!list.length){$("list").textContent="هنوز کاری ثبت نشده";return}
@@ -55,32 +62,44 @@ async function refresh(){try{render((await getWorks()).list)}catch(e){say("خط�
 async function del(id){
   if(!confirm("این کار حذف شود؟"))return;
   try{
-    const cur=await getWorks(),x=cur.list.find(y=>y.id===id);
-    await putWorks(cur.list.filter(y=>y.id!==id),cur.sha,"remove work");
-    if(x&&x.img){const f=await api(x.img);if(f)await api(x.img,"DELETE",{message:"remove photo",sha:f.sha})}
+    let x;
+    await retry(async()=>{const cur=await getWorks();x=cur.list.find(y=>y.id===id);await putWorks(cur.list.filter(y=>y.id!==id),cur.sha,"remove work")});
+    const all=x?[...(x.imgs||[]),...((x.img&&!(x.imgs||[]).includes(x.img))?[x.img]:[])]:[];
+    for(const p of all){await retry(async()=>{const f=await api(p);if(f)await api(p,"DELETE",{message:"remove photo",sha:f.sha})})}
     say("حذف شد ✓");refresh();
   }catch(e){say("خطا: "+e.message)}
 }
 async function sold(id){
-  try{const cur=await getWorks(),x=cur.list.find(y=>y.id===id);if(!x)return;x.sold=!x.sold;await putWorks(cur.list,cur.sha,"toggle sold");say("ذخیره شد ✓");render(cur.list)}catch(e){say("خطا: "+e.message)}
+  try{
+    let list;
+    await retry(async()=>{const cur=await getWorks(),x=cur.list.find(y=>y.id===id);if(!x)return;x.sold=!x.sold;await putWorks(cur.list,cur.sha,"toggle sold");list=cur.list});
+    say("ذخیره شد ✓");if(list)render(list);
+  }catch(e){say("خطا: "+e.message)}
 }
 $("ref").onclick=refresh;
 $("add").onclick=async()=>{
-  const n=$("n").value.trim(),w=parseFloat($("w").value),f=$("f").files[0];
-  if(!$("tok").value.trim()){say("توکن را وارد کنید");return}
+  const n=$("n").value.trim(),w=parseFloat($("w").value),files=[...$("f").files];
   const KEYC=["emami","bahar","nim","rob","gerami"];
+  if(!$("tok").value.trim()){say("توکن را وارد کنید");return}
   if(!n||(!(w>0)&&!KEYC.includes($("c").value))){say("اسم و وزن را وارد کنید (برای سکه‌های امامی، بهار، نیم، ربع و گرمی وزن لازم نیست)");return}
+  $("add").disabled=true;
   try{
-    say("در حال ثبت…");
     try{localStorage.setItem("gt",$("tok").value.trim())}catch(e){}
-    const id=Date.now().toString(36);let img="";
-    if(f){img="works/"+id+".jpg";await api(img,"PUT",{message:"add photo",content:await shrink(f)})}
-    const cur=await getWorks();
-    cur.list.push({id:id,n:n,c:$("c").value,t:$("t").value,w:w>0?w:0,img:img,ts:Date.now()});
-    await putWorks(cur.list,cur.sha,"add work");
+    const id=Date.now().toString(36),imgs=[];
+    for(let k=0;k<files.length;k++){
+      say("در حال بارگذاری عکس "+(k+1)+" از "+files.length+"…");
+      const path="works/"+id+"-"+(k+1)+".jpg",b64=await shrink(files[k]);
+      await retry(()=>api(path,"PUT",{message:"add photo",content:b64}));
+      imgs.push(path);
+    }
+    say("در حال ثبت کار…");
+    const item={id:id,n:n,c:$("c").value,t:$("t").value,w:w>0?w:0,img:imgs[0]||"",imgs:imgs,ts:Date.now()};
+    let list;
+    await retry(async()=>{const cur=await getWorks();cur.list.push(item);await putWorks(cur.list,cur.sha,"add work");list=cur.list});
     $("n").value="";$("w").value="";$("f").value="";
-    say("ثبت شد ✓ تا یکی دو دقیقه دیگر روی سایت دیده می‌شود");render(cur.list);
+    say("ثبت شد ✓ تا یکی دو دقیقه دیگر روی سایت دیده می‌شود");render(list);
   }catch(e){say("خطا: "+e.message)}
+  $("add").disabled=false;
 };
 if($("tok").value)refresh();
 </script></body></html>

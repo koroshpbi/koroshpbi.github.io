@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>طلافروشی | طلای نو و دست‌دوم</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf6ea;--card:#fffdf7;--ink:#2a2112;--mut:#7a6a49;--gold:#b8892b;--gold2:#e9c56f;--line:#eadfc4;--tick:#2a2112;--tickink:#f4dfa4;--hero1:#fff3cf;--hero2:#f3d98f;
+:root{--bg:#fbf6ea;--card:#fffdf7;--ink:#2a2112;--mut:#7a6a49;--gold:#b8892b;--gold2:#e9c56f;--line:#eadfc4;--tick:#2a2112;--tickink:#f4dfa4;--hero1:#fff3cf;--hero2:#f3d98f;--price:#7a5208;--meta:#4f4126;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f}}
-:root[data-theme="dark"]{--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f;--price:#f4cf6e;--meta:#d6c9a8}}
+:root[data-theme="dark"]{--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f;--price:#f4cf6e;--meta:#d6c9a8}
 html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
@@ -37,9 +38,9 @@ h2::after{content:"";display:block;width:56px;height:3px;margin-top:6px;backgrou
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(184,137,43,.18)}
-.pic{height:130px;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle at 30% 20%,var(--hero1),var(--hero2))}
-.pic img{width:100%;height:100%;object-fit:cover}
-.cb{padding:12px 14px}
+.pic{position:relative;aspect-ratio:1/1;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle at 30% 20%,var(--hero1),var(--hero2));overflow:hidden;cursor:zoom-in}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.cb{position:relative;z-index:1;background:var(--card);padding:12px 14px 14px}
 .cb h3{margin:0;font-size:16px}
 .meta{color:var(--mut);font-size:13px}
 .price{font-weight:800;color:var(--gold);font-size:18px;margin:6px 0}
@@ -60,8 +61,16 @@ h2::after{content:"";display:block;width:56px;height:3px;margin-top:6px;backgrou
 .notice{display:block;direction:ltr;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1d1503;font-size:14px;font-weight:600;padding:6px 0;min-height:36px;transition:opacity .4s}
 .notice.off{opacity:0;pointer-events:none}
 .notice span{display:inline-block;padding:0 100%;direction:rtl}
-@keyframes mv{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes mv{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.notice{white-space:normal;text-align:center}.notice span{padding:0 12px}}
+:root{color-scheme:light dark}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+.price,.res,.box b,.cb a{color:var(--price)}.meta{color:var(--meta)}.cb a{position:relative;z-index:2;margin-top:8px}
+.pic .cnt{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;border-radius:999px;padding:0 9px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:50;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+#lbi{max-width:96vw;max-height:86vh;object-fit:contain}
+#lb button{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;width:44px;height:44px;border-radius:50%;cursor:pointer}
+#lbx{top:calc(14px + env(safe-area-inset-top,0px));inset-inline-start:14px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}
+#lbc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:14px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
 </style>
 </head>
@@ -102,8 +111,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
   <section id="contact">
     <h2>ارتباط و آدرس</h2>
     <div class="info">
-      <div class="box"><b>📞 تلفن</b><a id="phone" href="#"></a></div>
-      <div class="box"><b>✈️ تلگرام</b><a id="tg" href="#" target="_blank" rel="noopener"></a></div>
+      <div class="box"><b>📞 تلفن</b><a id="phone" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="#"></a></div>
+      <div class="box"><b>✈️ تلگرام</b><a id="tg" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="#" target="_blank" rel="noopener"></a></div>
       <div class="box"><b>📍 آدرس مغازه</b><span id="addr"></span><br><a class="btn b2" id="map" href="#" target="_blank" rel="noopener">مسیریابی</a></div>
       <div class="box"><b>🕒 ساعت کاری</b><span id="hours"></span></div>
     </div>
@@ -118,6 +127,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
     </div>
   </section>
 </main>
+<div id="lb" hidden><button id="lbx" aria-label="بستن">✕</button><button id="lbp" aria-label="قبلی">‹</button><img id="lbi" alt=""><button id="lbn" aria-label="بعدی">›</button><div id="lbc"></div></div>
 <footer>قیمت‌ها اطلاع‌رسانی‌اند و برای خرید نهایی با فروشگاه هماهنگ کنید.</footer>
 
 <script>
@@ -134,7 +144,7 @@ const C={
   /* فرمول: قیمت = طلای خام × وزن × (۱ + پایه٪ + اجرت٪) ؛ اجرت فقط برای طلای نو است */
   f:{base:7},
   cats:[
-    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
+    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
     {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,e:"🥇"},
     {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
   ],
@@ -171,7 +181,7 @@ function renderTick(){
 function renderGrid(){
   if(window.runCalc)runCalc();
 
-  $("grid").innerHTML=(works.filter(inTab).length?"":'<p class="note">هنوز نمونه‌کاری ثبت نشده است.</p>')+works.filter(inTab).map(i=>`<div class="card"><div class="pic">${i.img?`<img src="${esc(i.img)}" alt="">`:catOf(i.c).e}</div><div class="cb"><h3>${esc(i.n)}</h3>${metaHtml(i)}${priceHtml(i)}</div></div>`).join("");
+  $("grid").innerHTML=(works.filter(inTab).length?"":'<p class="note">هنوز نمونه‌کاری ثبت نشده است.</p>')+works.filter(inTab).map(i=>`<div class="card">${picHtml(i)}<div class="cb"><h3>${esc(i.n)}</h3>${metaHtml(i)}${priceHtml(i)}</div></div>`).join("");
 }
 async function load(){
   try{
@@ -244,6 +254,16 @@ $("inp").onkeydown=e=>{if(e.key==="Enter"){ask($("inp").value);$("inp").value=""
 
 /* ===== نمونه‌کارها (از works.json) ===== */
 let works=[];
+function imgsOf(i){return i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[])}
+function picHtml(i){
+  const im=imgsOf(i);
+  if(!im.length)return '<div class="pic">'+catOf(i.c).e+'</div>';
+  return '<div class="pic" data-id="'+esc(i.id)+'"><img src="'+esc(im[0])+'" alt="'+esc(i.n)+'" loading="lazy" decoding="async">'+(im.length>1?'<span class="cnt">'+fmt(im.length)+' عکس</span>':"")+'</div>';
+}
+let lbList=[],lbK=0;
+function lbShow(){$("lbi").src=lbList[lbK];$("lbc").textContent=lbList.length>1?fmt(lbK+1)+" / "+fmt(lbList.length):"";$("lbp").hidden=$("lbn").hidden=lbList.length<2}
+function lbMove(d){if(lbList.length>1){lbK=(lbK+d+lbList.length)%lbList.length;lbShow()}}
+function openLB(id){const w=works.find(x=>x.id===id);if(!w)return;lbList=imgsOf(w);if(!lbList.length)return;lbK=0;lbShow();$("lb").hidden=false}
 function inTab(i){const s=isSpecial(i.c);return tab==="coin"?s:(!s&&i.t===tab)}
 function metaHtml(i){
   const s=isSpecial(i.c);
@@ -264,8 +284,17 @@ function orderCopy(it){
   t.textContent="متن سفارش کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید ✅";
   t.hidden=false;setTimeout(()=>{t.hidden=true},6000);
 }
-$("grid").onclick=e=>{const o=e.target.closest(".ord");if(!o)return;const it=works.find(x=>x.id===o.dataset.id);if(it)orderCopy(it)};
+$("grid").onclick=e=>{const p=e.target.closest(".pic[data-id]");if(p){openLB(p.dataset.id);return}const o=e.target.closest(".ord");if(!o)return;const it=works.find(x=>x.id===o.dataset.id);if(it)orderCopy(it)};
 async function loadWorks(){try{const r=await fetch("works.json?_="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))works=j}}catch(e){}renderGrid()}
+/* ===== نمایش بزرگ عکس ===== */
+$("lbx").onclick=()=>{$("lb").hidden=true};
+$("lbp").onclick=e=>{e.stopPropagation();lbMove(-1)};
+$("lbn").onclick=e=>{e.stopPropagation();lbMove(1)};
+$("lb").onclick=e=>{if(e.target===$("lb"))$("lb").hidden=true};
+document.addEventListener("keydown",e=>{if($("lb").hidden)return;if(e.key==="Escape")$("lb").hidden=true;if(e.key==="ArrowLeft")lbMove(1);if(e.key==="ArrowRight")lbMove(-1)});
+let sx=0;
+$("lb").addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX},{passive:true});
+$("lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)lbMove(d<0?1:-1)},{passive:true});
 /* ===== اطلاعیه متحرک ===== */
 (function(){
   const n=$("notice"),s=$("noticeT");
