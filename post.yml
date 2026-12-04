@@ -1,28 +1,58 @@
-name: hourly-post
+name: update-prices
 on:
   schedule:
-    - cron: "7,27,47 * * * *"
+    - cron: "*/5 * * * *"        # سریع‌ترین زمان‌بندی GitHub Actions؛ ممکن است چند دقیقه تأخیر بخورد
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: hourly-post
+  group: update-prices
   cancel-in-progress: false
 
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests tgju-mcp==0.2.2
-      - name: Fetch prices (no secrets here)
+          cache: pip
+      - run: pip install requests tgju-mcp==0.2.2 playwright==1.48.0
+      - name: Cache browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.48.0-chromium
+      - run: python -m playwright install --with-deps chromium
+        if: steps.pw.outputs.cache-hit != 'true'
+      - run: python -m playwright install-deps chromium
+        if: steps.pw.outputs.cache-hit == 'true'
+      - name: Base prices (tgju, only a fallback for core prices)
+        id: tgju
+        continue-on-error: true
         run: python fetch.py
-      - name: Post to Telegram
+      - name: Prices + analysis from navasan.net
+        id: site
+        continue-on-error: true
+        run: python fetch_site.py
+        env:
+          TGJU_OK: ${{ steps.tgju.outcome }}
+          SOURCE_URL: ${{ vars.SOURCE_URL }}
+      - name: Debug files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: debug/
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Telegram (at most once per hour)
+        if: steps.tgju.outcome == 'success' || steps.site.outcome == 'success'
         continue-on-error: true
         run: python bot.py
         env:
@@ -33,9 +63,7 @@ jobs:
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add prices.json || true
-          git add history.csv || true
-          git add last_post.txt || true
+          git add prices.json market.json analysis.json history.csv last_post.txt 2>/dev/null || true
           git commit -m "update prices" || echo "no changes"
           git pull --rebase || true
           git push || true
