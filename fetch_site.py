@@ -237,10 +237,59 @@ def matches(a, must):
     return bool(a and a.get("name") and re.search(must, norm(a["name"]), re.I))
 
 
+TAB_WORDS = {"usd": "دلار", "aed": "درهم", "sekkeh": "امامی", "abshodeh": "آبشده",
+             "g18": "(18|۱۸)", "ounce": "اونس", "btc": "بیت"}
+DUMP_JS = r"""() => {
+  const all = [...document.querySelectorAll('body *')];
+  const h = all.find(e => e.children.length === 0 && /نشانگر موقعیت خرید یا فروش/.test(e.textContent || ''))
+         || all.find(e => /نشانگر موقعیت خرید یا فروش/.test(e.textContent || '') && e.children.length < 6);
+  if (!h) return {html: '', clickable: []};
+  let a = h;
+  for (let i = 0; i < 6 && a.parentElement && a.parentElement !== document.body; i++) a = a.parentElement;
+  const sec = document.getElementById('sec6') || a;
+  const click = [...sec.querySelectorAll('button,[role=tab],a,li,label,span,div')]
+    .filter(e => { const t = (e.innerText || '').trim(); return t && t.length <= 30 && e.children.length <= 1; })
+    .map(e => (e.tagName + '.' + (e.className || '') + ' | ' + e.innerText.trim()).slice(0, 120));
+  return {html: sec.outerHTML.slice(0, 9000), clickable: [...new Set(click)].slice(0, 80)};
+}"""
+
+
+def click_tab(page, label, scope):
+    word = TAB_WORDS.get(label[0], "")
+    tries = [re.compile(rf"^\s*{re.escape(label[1])}\s*$"), re.compile(word) if word else None]
+    for pat in tries:
+        if pat is None:
+            continue
+        for loc in (scope.get_by_role("button", name=pat), scope.get_by_role("tab", name=pat),
+                    scope.get_by_text(pat)):
+            try:
+                n = loc.count()
+            except Exception:
+                continue
+            for k in range(min(n, 8)):
+                el = loc.nth(k)
+                try:
+                    txt = (el.inner_text(timeout=1500) or "").strip()
+                    if len(txt) > 30 or not el.is_visible():
+                        continue
+                    el.scroll_into_view_if_needed(timeout=3000)
+                    el.click(timeout=4000)
+                    return True
+                except Exception:
+                    continue
+    return False
+
+
 def grab_analyses(page):
     """تحلیل هر نماد را می‌خواند و فقط وقتی می‌پذیرد که نامِ نمادِ داخل پنل با تب انتخابی بخواند
     (تا تحلیل دلار زیر برچسب سکه یا آبشده منتشر نشود)."""
     res = {}
+    try:
+        d = page.evaluate(DUMP_JS)
+        open("debug/analysis_section.html", "w", encoding="utf-8").write(d["html"])
+        open("debug/analysis_clickables.txt", "w", encoding="utf-8").write("\n".join(d["clickable"]))
+    except Exception as e:
+        print("dump تحلیل ناموفق:", repr(e)[:100], flush=True)
     a = snap_frames(page)                                   # حالت پیش‌فرض صفحه
     if a:
         for pid, label, must in TABS:
@@ -248,19 +297,13 @@ def grab_analyses(page):
                 a["id"], a["label"] = pid, label
                 res[pid] = a
                 break
+    sec = page.locator("#sec6")
+    scope = sec if sec.count() else page
     for pid, label, must in TABS:
         if pid in res:
             continue
-        try:
-            sec = page.locator("#sec6")
-            scope = sec if sec.count() else page
-            el = scope.get_by_text(label, exact=True).first
-            if not el.count():
-                print("تب تحلیل پیدا نشد:", label, flush=True)
-                continue
-            el.click(timeout=4000)
-        except Exception as e:
-            print("تب تحلیل", label, "کلیک نشد:", repr(e)[:80], flush=True)
+        if not click_tab(page, (pid, label), scope):
+            print("تب تحلیل پیدا/کلیک نشد:", label, flush=True)
             continue
         got = None
         for _ in range(5):                                  # تا ۷٫۵ ثانیه منتظر عوض شدن پنل
@@ -273,7 +316,7 @@ def grab_analyses(page):
             got["id"], got["label"] = pid, label
             res[pid] = got
         else:
-            print("تحلیل", label, "با تب انتخابی نخواند؛ رد شد", flush=True)
+            print("تحلیل", label, "با تب انتخابی نخواند؛ رد شد (نام در پنل:", (a or {}).get("name"), ")", flush=True)
     return [res[pid] for pid, _, _ in TABS if pid in res]
 
 
