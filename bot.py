@@ -20,6 +20,7 @@ HISTORY = "history.csv"
 LAST = "last_post.txt"
 MIN_GAP = 45 * 60              # اجرا هر چند دقیقه است ولی پیام حداکثر ساعتی یک بار
 ANALYSIS_MAX_AGE = 3 * 3600
+PRICES_MAX_AGE = 25 * 60       # اگر آخرین دریافت موفق قدیمی‌تر از این باشد، پیام نمی‌رود
 
 
 def load_json(path):
@@ -44,7 +45,7 @@ def save_history(prices):
                 w = csv.writer(f)
                 w.writerow(header)
                 w.writerows(rows)
-    new = not os.path.exists(HISTORY)
+    new = not os.path.exists(HISTORY) or os.path.getsize(HISTORY) == 0
     with open(HISTORY, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if new:
@@ -132,6 +133,16 @@ def build_message(prices, analysis):
     return "\n".join(lines).strip()
 
 
+def fit(prices, analysis):
+    msg = build_message(prices, analysis)
+    if len(msg) <= 3900 or not analysis:
+        return msg
+    slim = dict(analysis)
+    slim["list"] = [{k: v for k, v in x.items() if k not in ("indicators", "ma")} for x in (analysis.get("list") or [])]
+    msg = build_message(prices, slim)
+    return msg if len(msg) <= 3900 else build_message(prices, None)
+
+
 def send(text):
     r = requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
                       data={"chat_id": CHANNEL, "text": text[:4000], "parse_mode": "HTML"}, timeout=30)
@@ -153,12 +164,15 @@ if __name__ == "__main__":
     prices = load_json("prices.json") or {}
     if not prices:
         sys.exit("قیمتی دریافت نشده؛ پیامی ارسال نشد.")
+    stamps = [p.get("ts", 0) for p in prices.values() if isinstance(p, dict)]
+    if not stamps or time.time() - max(stamps) > PRICES_MAX_AGE:
+        sys.exit("آخرین دریافت قیمت تازه نیست؛ پیامی ارسال نشد.")
     if all(p.get("stale") for p in prices.values() if isinstance(p, dict)):
         sys.exit("همه‌ی قیمت‌ها کهنه‌اند؛ پیامی ارسال نشد.")
     analysis = load_json("analysis.json")
     if analysis and time.time() - analysis.get("fetched_at", 0) > ANALYSIS_MAX_AGE:
         analysis = None
     save_history(prices)
-    send(build_message(prices, analysis))
+    send(fit(prices, analysis))
     with open(LAST, "w") as f:
         f.write(str(time.time()))

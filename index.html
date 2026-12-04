@@ -104,7 +104,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .needle{transform-origin:150px 150px;transition:transform 1.2s cubic-bezier(.2,.9,.2,1)}
 .verd{font-size:28px;font-weight:800;margin:4px 0}
 .verd.buy{color:var(--up)}.verd.sell{color:var(--dn)}.verd.neu{color:var(--neu)}
-.cnts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cnts{direction:ltr;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .cnts div{flex:1;min-width:84px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 6px}
 .cnts b{display:block;font-size:22px}.cnts .s b{color:var(--dn)}.cnts .b b{color:var(--up)}.cnts .z b{color:var(--neu)}
 .cnts span{font-size:12px;color:var(--mut)}
@@ -112,6 +112,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .sg.buy{color:var(--up);background:rgba(31,157,85,.12)}.sg.sell{color:var(--dn);background:rgba(214,69,69,.12)}
 .sg.neu{color:var(--neu);background:rgba(139,147,161,.15)}.sg.sat{color:var(--ink);background:rgba(0,0,0,.08)}
 .an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.an2 .wide{grid-column:1/-1}
 .sum{padding:8px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 .sum b{color:var(--ink)}
 .vis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
@@ -204,7 +205,7 @@ const C={
   /* فرمول: قیمت = طلای خام × وزن × (۱ + پایه٪ + اجرت٪) ؛ اجرت فقط برای طلای نو است */
   f:{base:7},
   cats:[
-    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
+    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"earring",n:"گوشواره",extra:11,e:"💎"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
     {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,karat:true,e:"🥇"},
     {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
   ],
@@ -222,9 +223,10 @@ const C={
 /* قیمت‌های نمونه؛ اگر کنار این صفحه فایل prices.json باشد هر ساعت از آن خوانده می‌شود */
 let P={usd:{t:298700},g18:{t:26560300},abshodeh:{t:114645000},sekkeh:{t:268950000},bahar:{t:260460000},nim:{t:130000000},rob:{t:66000000},gerami:{t:38000000}};
 let live=false,tab="new";
-const TK=[["usd","دلار"],["g18","طلای ۱۸ (گرم)"],["abshodeh","آبشده"],["sekkeh","سکه امامی"],["bahar","بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","گرمی"]];
+const TK=[["usd","دلار"],["herat","دلار هرات"],["usdt","تتر"],["aed","درهم"],["ounce","اونس"],["g18","طلای ۱۸ (گرم)"],["abshodeh","آبشده"],["sekkeh","سکه امامی"],["bahar","بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","گرمی"]];
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString("fa-IR");
+const fmtD=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:1});
 const fmtW=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:3});
 
 function catOf(c){return C.cats.find(x=>x.id===c)||C.cats[0]}
@@ -239,7 +241,7 @@ function calc(c,t,w,kr){
 function priceOf(it){return calc(it.c,it.t,it.w,it.k).price}
 function buyChip(){return P.g18?'<span class="chip buy">خرید ما از شما (گرم ۱۸): <b>'+fmt(P.g18.t-C.buyCut)+'</b></span>':""}
 function renderTick(){
-  $("tick").innerHTML=buyChip()+TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
+  $("tick").innerHTML=buyChip()+TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${k==="ounce"?fmtD(P[k].t)+" $":fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
 }
 function renderGrid(){
   if(window.runCalc)runCalc();
@@ -251,7 +253,7 @@ async function load(){
     const r=await fetch("prices.json?_="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw 0;
     const j=await r.json();
-    const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time}}
+    const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time,stale:!!j[k].stale}}
     if(N.g18){P=N;live=true}
   }catch(e){}
   renderTick();renderGrid();
@@ -297,7 +299,7 @@ $("cCat").innerHTML=C.cats.map(x=>`<option value="${x.id}">${x.n}</option>`).joi
 const msgs=$("msgs");
 function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function reply(q){
-  if(/قیمت|نرخ|چند/.test(q))return `طلای ۱۸ عیار هر گرم: ${fmt(P.g18.t)} تومان\nسکه امامی: ${fmt(P.sekkeh.t)} تومان\nدلار: ${fmt(P.usd.t)} تومان`;
+  if(/قیمت|نرخ|چند/.test(q))return [["g18","طلای ۱۸ عیار هر گرم"],["sekkeh","سکه امامی"],["usd","دلار"]].filter(([k])=>P[k]).map(([k,l])=>l+": "+fmt(P[k].t)+" تومان").join("\n")||"قیمت‌ها هنوز بارگذاری نشده‌اند؛ چند لحظه بعد دوباره بپرسید.";
   if(/آدرس|کجا|مسیر/.test(q))return "آدرس ما: "+C.address;
   if(/ساعت|باز|کی/.test(q))return "ساعت کاری: "+C.hours;
   return null;
@@ -376,7 +378,7 @@ $("lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;i
   }
   setTimeout(run,1500);
 })();
-renderTick();renderGrid();load();loadWorks();setInterval(load,15000);setInterval(loadWorks,3600000);
+renderTick();renderGrid();load();loadWorks();setInterval(()=>{if(!document.hidden)load()},10000);setInterval(loadWorks,3600000);
 /* ===== جدول قیمت زنده ===== */
 const FEED=C.feed||"";
 let MK=null,mkSec=-1,mkQ="",prevMk={};
@@ -399,7 +401,7 @@ function renderMarket(){
         rows.map(it=>{
           const k=si+"|"+t.title+"|"+it.name,pv=prevMk[k];cur[k]=it.price;
           const cls=pv!=null&&pv!==it.price?(it.price>pv?" fu":" fd"):"";
-          return `<tr><td class="n">${esc(it.name)}</td><td class="p${cls}">${fnum(it.price)}${/اونس/.test(it.name)?" $":""}</td><td>${chgHtml(it.change)}</td><td class="t">${esc(it.time)}</td></tr>`}).join("")+
+          return `<tr><td class="n">${esc(it.name)}</td><td class="p${cls}">${/اونس/.test(it.name)?fmtD(it.price)+" $":fnum(it.price)}</td><td>${chgHtml(it.change)}</td><td class="t">${esc(it.time)}</td></tr>`}).join("")+
         `</tbody></table></div></div>`;
     }
   }
@@ -446,7 +448,7 @@ function gauge(o){
   <g class="needle" style="transform:rotate(${(s*90).toFixed(1)}deg)"><path d="M146 150L150 58L154 150Z" fill="currentColor"/></g><circle cx="150" cy="150" r="9" fill="currentColor"/></svg>`;
 }
 function anTable(title,head,rows,sum){
-  return `<div class="tw"><h3>${title}</h3><div class="sc"><table class="pt"><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>${sum||""}</div>`;
+  return `<div class="tw${head.length>4?" wide":""}"><h3>${title}</h3><div class="sc"><table class="pt"><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>${sum||""}</div>`;
 }
 const sumLine=s=>s&&(s.result||s.buy!=null)?`<div class="sum">نتیجه: <b>${esc(s.result||"—")}</b> — خرید ${fmt(s.buy||0)} · فروش ${fmt(s.sell||0)} · خنثی ${fmt(s.neutral||0)}</div>`:"";
 const nv=v=>v==null?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
@@ -475,16 +477,15 @@ async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now
   const day=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
   const call=async(key,inc)=>{const r=await fetch(`https://api.counterapi.dev/v1/${NS}/${key}/${inc?"up":""}`,{cache:"no-store"});if(!r.ok)throw 0;return (await r.json()).count};
   const once=(store,k)=>{try{if(store.getItem(k))return false;store.setItem(k,"1");return true}catch(e){return true}};
-  try{
-    const [tot,td,un]=await Promise.all([
-      call("views",once(sessionStorage,"v1")),
-      call("d-"+day,once(sessionStorage,"d-"+day)),
-      call("unique",once(localStorage,"u1"))]);
-    $("vis").innerHTML=`<div><b>${fmt(tot)}</b><span>کل بازدید</span></div><div><b>${fmt(td)}</b><span>بازدید امروز</span></div><div><b>${fmt(un)}</b><span>بازدیدکننده یکتا</span></div>`;
-    $("vis").hidden=false;
-  }catch(e){}
+  const R=await Promise.allSettled([
+    call("views",once(sessionStorage,"v1")),
+    call("d-"+day,once(sessionStorage,"d-"+day)),
+    call("unique",once(localStorage,"u1"))]);
+  const v=R.map(x=>x.status==="fulfilled"?x.value:null);
+  const box=[["کل بازدید",v[0]],["بازدید امروز",v[1]],["بازدیدکننده یکتا",v[2]]].filter(x=>x[1]!=null);
+  if(box.length){$("vis").innerHTML=box.map(([l,n])=>`<div><b>${fmt(n)}</b><span>${l}</span></div>`).join("");$("vis").hidden=false}
 })();
-loadMarket();loadAn();setInterval(loadMarket,8000);setInterval(loadAn,60000);
+loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);setInterval(()=>{if(!document.hidden)loadAn()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadMarket()}});
 
 </script>
 </body>
