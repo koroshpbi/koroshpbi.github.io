@@ -67,5 +67,24 @@
    "works/mxajv0h6-1-t.jpg"
   ],
   "ts": 1796483474570
+ },
+ {
+  "id": "mxak0k42",
+  "n": "سرویس تراش",
+  "c": "halfset",
+  "t": "used",
+  "w": 11.53,
+  "img": "works/mxak0k42-1.jpg",
+  "imgs": [
+   "works/mxak0k42-1.jpg",
+   "works/mxak0k42-2.jpg",
+   "works/mxak0k42-3.jpg"
+  ],
+  "thumbs": [
+   "works/mxak0k42-1-t.jpg",
+   "works/mxak0k42-2-t.jpg",
+   "works/mxak0k42-3-t.jpg"
+  ],
+  "ts": 1796483804706
  }
 ]
