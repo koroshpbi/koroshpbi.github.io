@@ -27,10 +27,11 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
+VERSION = "2026-12-05-v5-frames-herat"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
-ANALYSIS_BUDGET = int(os.environ.get("ANALYSIS_BUDGET") or 240)   # ثانیه برای خواندن تحلیل نمادها
+ANALYSIS_BUDGET = int(os.environ.get("ANALYSIS_BUDGET") or 200)   # ثانیه برای خواندن تحلیل نمادها
 SYMBOL_WAIT_MS = 12000                                    # حداکثر انتظار برای بارگذاری تحلیل یک نماد
 ANALYSIS_MAX_AGE = 24 * 3600                              # تحلیل قدیمی‌تر از این از فایل حذف می‌شود
 
@@ -164,43 +165,117 @@ def pick_core(tables, prev_prices):
     return found
 
 
-TICKER_NAMES = ["دلار آمریکا نقدی تهران", "سکه طرح امامی", "یک مثقال طلای آبشده", "یک گرم طلای 18 عیار",
-                "حواله درهم", "دلار آمریکا هرات", "حواله دلار کانادا"]
-TICKER_KEYS = {"دلار آمریکا نقدی تهران": "usd", "سکه طرح امامی": "sekkeh",
-               "یک مثقال طلای آبشده": "abshodeh", "یک گرم طلای 18 عیار": "g18"}
+KNOWN_ROWS = [(r"^دلار آمریکا نقدی تهران$", "usd"), (r"^سکه طرح امامی$", "sekkeh"),
+              (r"^(یک )?مثقال طلای آبشده$", "abshodeh"), (r"^(یک )?گرم طلای 18 عیار$", "g18")]
+PERSIAN = re.compile(r"[\u0600-\u06FF]")
+
+
+def dump_ticker(leaves):
+    """برای عیب‌یابی: متن‌ها و عددهای اطراف تایم‌لاین با مختصاتشان."""
+    try:
+        hdr = [l for l in leaves if norm(l["t"]).startswith("آخرین قیمت")]
+        y0 = (hdr[0]["y"] - 80) if hdr else 0
+        with open("debug/ticker.txt", "w", encoding="utf-8") as fh:
+            for l in sorted(leaves, key=lambda l: (l["y"], l["x"])):
+                if y0 <= l["y"] <= y0 + 1800:
+                    fh.write(f"y={l['y']:.0f}\tx={l['x']:.0f}\tfs={l['fs']:.0f}\t{norm(l['t'])}\n")
+    except Exception:
+        pass
 
 
 def herat_from_ticker(leaves, found):
-    """«دلار هرات» فقط در تایم‌لاین بالای صفحه است. قیمت‌ها را به ترتیب ردیف با نام‌ها جفت می‌کنیم و
-    فقط وقتی می‌پذیریم که جفت‌شدنِ نمادهای شناخته‌شده (دلار، امامی، آبشده، ۱۸ عیار) با جدول‌ها بخواند."""
-    first = {}
-    for l in leaves:
-        n = norm(l["t"])
-        if n in TICKER_NAMES and (n not in first or l["y"] < first[n]["y"]):
-            first[n] = l
-    if "دلار آمریکا هرات" not in first or len(first) < len(TICKER_NAMES):
-        return None, "نام‌های تایم‌لاین کامل پیدا نشد"
-    names = sorted(first.values(), key=lambda l: l["y"])
-    y0, y1, xmin = names[0]["y"] - 45, names[-1]["y"] + 45, min(l["x"] for l in names)
+    """«دلار هرات» در تایم‌لاین بالای صفحه است (نام‌ها سمت راست، قیمت‌ها سمت چپ). قیمت‌ها و نام‌ها را
+    به ترتیب ردیف جفت می‌کنیم (مستقل از اینکه کدام نمادها در تایم‌لاین هستند) و فقط وقتی می‌پذیریم که
+    جفت‌شدنِ نمادهای شناخته‌شده‌ی همان تایم‌لاین (دلار، امامی، آبشده، ۱۸ عیار) با جدول‌ها بخواند."""
+    hl = [l for l in leaves if "هرات" in norm(l["t"]) and "دلار" in norm(l["t"]) and len(norm(l["t"])) < 30]
+    if not hl:
+        return None, "برچسب «دلار هرات» در صفحه پیدا نشد"
+    L = min(hl, key=lambda l: l["y"])
     prices = []
     for l in leaves:
         t = re.sub(r"^[^\d-]+|[^\d]+$", "", norm(l["t"]))
-        if y0 <= l["y"] <= y1 and l["x"] < xmin and re.fullmatch(r"-?\d[\d,]*(\.\d+)?", t):
-            prices.append((l["y"], float(t.replace(",", ""))))
+        if abs(l["y"] - L["y"]) <= 900 and l["x"] < L["x"] - 150 and re.fullmatch(r"-?\d[\d,]*(\.\d+)?", t) \
+                and len(t.replace(",", "")) >= 4:
+            prices.append((l["y"], l["x"], float(t.replace(",", ""))))
+    if len(prices) < 2:
+        return None, "قیمت‌های تایم‌لاین پیدا نشد"
     prices.sort()
-    if len(prices) != len(names):
-        return None, f"تعداد قیمت‌ها ({len(prices)}) با تعداد نام‌ها ({len(names)}) نمی‌خواند"
-    paired = {norm(n["t"]): p[1] for n, p in zip(names, prices)}
+    # ردیف‌های تایم‌لاین فاصله‌ی تقریباً یکسان دارند؛ عددهای دیگرِ نزدیک (مثلاً جدول‌ها) با فاصله‌ی بزرگ جدا می‌شوند
+    gaps = sorted(b[0] - a[0] for a, b in zip(prices, prices[1:]) if b[0] - a[0] > 5)
+    med = gaps[len(gaps) // 2] if gaps else 0
+    if med:
+        runs, run = [], [prices[0]]
+        for a, b in zip(prices, prices[1:]):
+            if b[0] - a[0] > med * 2.2:
+                runs.append(run)
+                run = []
+            run.append(b)
+        runs.append(run)
+        prices = min(runs, key=lambda r: min(abs(p[0] - L["y"]) for p in r))
+    pxmax = max(p[1] for p in prices)
+    ylo, yhi = prices[0][0] - 45, prices[-1][0] + 55
+    names = []
+    for l in leaves:
+        t = norm(l["t"])
+        if ylo <= l["y"] <= yhi and l["x"] > pxmax + 120 and PERSIAN.search(t) and ":" not in t and 3 <= len(t) <= 30:
+            names.append(l)
+    names.sort(key=lambda l: l["y"])
+    # ردیف‌های هم‌ارتفاع (مثلاً دو متن در یک ردیف) را یکی کن
+    rows = []
+    for l in names:
+        if rows and abs(l["y"] - rows[-1]["y"]) < 20:
+            continue
+        rows.append(l)
+    if len(rows) != len(prices):
+        return None, f"تعداد نام‌ها ({len(rows)}) با تعداد قیمت‌ها ({len(prices)}) نمی‌خواند"
+    paired = [(norm(n["t"]), p[2]) for n, p in zip(rows, prices)]
     ok = 0
-    for name, key in TICKER_KEYS.items():
-        if key in found:
-            ref = found[key]["toman"]
-            if abs(paired[name] - ref) / ref > 0.03:
-                return None, f"جفت‌شدن ترتیبی با جدول نمی‌خواند ({key}: {paired[name]} / {ref})"
-            ok += 1
+    for name, val in paired:
+        for rx, key in KNOWN_ROWS:
+            if re.search(rx, name) and "حواله" not in name and key in found:
+                ref = found[key]["toman"]
+                if abs(val - ref) / ref > 0.03:
+                    return None, f"جفت‌شدن ترتیبی با جدول نمی‌خواند ({key}: {val} / {ref})"
+                ok += 1
     if ok < 2:
         return None, "برای تأیید جفت‌شدن، نماد مرجع کافی نبود"
-    return paired["دلار آمریکا هرات"], None
+    for name, val in paired:
+        if "هرات" in name and "دلار" in name:
+            return val, None
+    return None, "ردیف هرات در جفت‌ها نبود"
+
+
+def herat_from_select(page, found):
+    """راه دوم: اگر «دلار هرات» در لیست کشویی نمادها باشد، پنل تحلیلش قیمت زنده‌اش را بالای صفحه نشان می‌دهد."""
+    sel = find_symbol_select(page)
+    if not sel or "usd" not in found:
+        return None, "لیست کشویی یا قیمت دلار نیست"
+    k = next((i for i, o in enumerate(sel["opts"]) if "هرات" in norm(o["t"]) and "دلار" in norm(o["t"])), None)
+    if k is None:
+        return None, "«دلار هرات» در لیست کشویی نیست"
+    loc = page.locator("select").nth(sel["i"])
+    box = loc.bounding_box() or {"y": 0}
+    loc.select_option(index=k, force=True, timeout=5000)
+    want = sym_key(sel["opts"][k]["t"])
+    ok = False
+    for _ in range(16):
+        page.wait_for_timeout(500)
+        a = analysis_from(page.evaluate(JS))
+        if a and sym_key(a.get("name") or "") == want:
+            ok = True
+            break
+    if not ok:
+        return None, "پنل هرات بارگذاری نشد"
+    page.wait_for_timeout(1000)
+    sy = box["y"] + page.evaluate("window.scrollY")
+    best = None
+    for l in page.evaluate(JS)["leaves"]:
+        t = re.sub(r"^[^\d-]+|[^\d]+$", "", norm(l["t"]))
+        if sy - 20 <= l["y"] <= sy + 450 and re.fullmatch(r"\d[\d,]*(\.\d+)?", t) and l["fs"] >= 18:
+            v = float(t.replace(",", ""))
+            if 0.8 <= v / found["usd"]["toman"] <= 1.25 and (best is None or l["fs"] > best[0]):
+                best = (l["fs"], v)
+    return (best[1], None) if best else (None, "قیمت بالای پنل پیدا نشد")
 
 
 def sanity(found):
@@ -364,8 +439,124 @@ def find_symbol_select(page):
     return best
 
 
+FRAMES = [("weekly", r"Weekly"), ("daily", r"Daily"), ("h5", r"[5۵]\s*Hours?"), ("h1", r"[1۱]\s*Hours?")]
+PRIMARY_FRAME = "daily"
+JS_LIGHT = r"""() => {
+  const txt = e => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim();
+  const sections = []; let heading = '';
+  document.querySelectorAll('h1,h2,h3,h4,table').forEach(el => {
+    if (el.tagName !== 'TABLE') { const t = txt(el); if (t) heading = t; return; }
+    sections.push({heading, rows: [...el.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(c => c.innerText.trim()))});
+  });
+  return {sections, body: document.body.innerText};
+}"""
+ACTIVE_JS = r"""() => {
+  const want = /^(weekly|daily|[5۵]\s*hours?|[1۱]\s*hours?)$/i;
+  const it = [...document.querySelectorAll('button,a,div,span,li,label')].filter(e => {
+    if (e.children.length > 0) return false;
+    const r = e.getBoundingClientRect();
+    return want.test((e.innerText || '').trim()) && r.width > 0 && r.height > 0;
+  }).map(e => ({t: e.innerText.trim(),
+                k: getComputedStyle(e).backgroundColor + '|' + (e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '') + '|' + e.className}));
+  const cnt = {}; it.forEach(x => cnt[x.k] = (cnt[x.k] || 0) + 1);
+  const keys = Object.keys(cnt);
+  let active = null;
+  if (it.length >= 3 && keys.length === 2) { const minority = keys.find(k => cnt[k] === 1); if (minority) active = it.find(x => x.k === minority).t; }
+  return {n: it.length, active};
+}"""
+
+
+def frame_id(text):
+    t = norm(text).lower()
+    if t.startswith("week"):
+        return "weekly"
+    if t.startswith("daily"):
+        return "daily"
+    if re.match(r"5\s*hour", t):
+        return "h5"
+    if re.match(r"1\s*hour", t):
+        return "h1"
+    return None
+
+
+def click_frame(page, fid):
+    rx = dict(FRAMES)[fid]
+    pat = re.compile(rf"^\s*{rx}\s*$", re.I)
+    for getter in (lambda: page.get_by_role("button", name=pat), lambda: page.get_by_text(pat)):
+        try:
+            loc = getter()
+            for k in range(min(loc.count(), 6)):
+                el = loc.nth(k)
+                if el.is_visible():
+                    try:
+                        el.scroll_into_view_if_needed(timeout=3000)
+                        el.click(timeout=4000)
+                    except Exception:
+                        el.evaluate("e => e.click()")             # اگر چیزی روی دکمه افتاده بود
+                    return True
+        except Exception:
+            continue
+    try:                                                          # آخرین راه: کلیک مستقیم با جاوااسکریپت
+        return bool(page.evaluate(
+            """(rx) => { const re = new RegExp(rx, 'i');
+              const el = [...document.querySelectorAll('button,a,div,span,li,label')].find(e =>
+                e.children.length === 0 && re.test((e.innerText || '').trim()) && e.getBoundingClientRect().width > 0);
+              if (!el) return false; el.click(); return true; }""", rf"^\s*{rx}\s*$"))
+    except Exception:
+        return False
+
+
+def wait_frame_active(page, fid, ms=3000):
+    """منتظر می‌ماند دکمه‌ی همان بازه فعال (هایلایت) شود. اگر تشخیص ممکن نبود True برمی‌گرداند."""
+    t0 = time.time()
+    while (time.time() - t0) * 1000 < ms:
+        try:
+            r = page.evaluate(ACTIVE_JS)
+        except Exception:
+            return True
+        if r["active"] is None:
+            page.wait_for_timeout(500)                    # قابل تشخیص نیست؛ فقط کمی صبر
+            return True
+        if frame_id(r["active"]) == fid:
+            return True
+        page.wait_for_timeout(300)
+    return False
+
+
+def read_panel(page, want, prev_name, prev_sig, min_wait=2200, max_wait=7000):
+    """منتظر می‌ماند پنل تحلیلِ «همین نماد» کامل شود و دو بار پشت‌سرهم یکسان بخوانَد.
+    تا وقتی عدد‌ها با خوانش قبلی فرق نکرده، حداقل min_wait صبر می‌کند (تا داده‌ی بازه‌ی قبلی ثبت نشود)."""
+    t0, last_sig, stable, last_name = time.time(), None, 0, None
+    while (time.time() - t0) * 1000 < max_wait:
+        page.wait_for_timeout(450)
+        try:
+            a = analysis_from({**page.evaluate(JS_LIGHT), "leaves": []})
+        except Exception:
+            continue
+        if not a or not a.get("name"):
+            continue
+        ck = sym_key(a["name"])
+        last_name = a["name"]
+        if not (ck == want or ((want in ck or ck in want) and ck != prev_name)):
+            stable = 0
+            continue
+        if not (a["ma"] or a["indicators"] or a["pivots"]):
+            continue
+        sig = json.dumps([a["pivots"], a["indicators"], a["ma"]], sort_keys=True, ensure_ascii=False)
+        stable = stable + 1 if sig == last_sig else 1
+        last_sig = sig
+        if stable >= 2 and (sig != prev_sig or (time.time() - t0) * 1000 >= min_wait):
+            try:
+                full = analysis_from(page.evaluate(JS))       # نسخه‌ی کامل (با فونت‌ها برای جمع‌بندی)
+            except Exception:
+                continue
+            if full and sym_key(full.get("name") or "") == ck:
+                return full, sig, ck, None
+    return None, None, None, last_name
+
+
 def grab_analyses(page, prev, errors):
-    """همه‌ی نمادهای لیست کشویی را یکی‌یکی انتخاب و تحلیلشان را می‌خواند."""
+    """همه‌ی نمادها × چهار تایم‌فریم (هفتگی، روزانه، ۵ ساعته، ۱ ساعته) را می‌خواند."""
     sel = find_symbol_select(page)
     if not sel:
         errors["_select"] = "لیست کشویی انتخاب نماد پیدا نشد"
@@ -396,6 +587,8 @@ def grab_analyses(page, prev, errors):
     results, done = {}, 0
     cur = analysis_from(page.evaluate(JS))
     prev_name = sym_key(cur["name"]) if cur and cur.get("name") else ""
+    prev_sig = None
+    frames_ok = None                                  # آیا دکمه‌های تایم‌فریم در صفحه هست؟
 
     for o in order:
         if time.time() > t_end:
@@ -407,42 +600,65 @@ def grab_analyses(page, prev, errors):
         except Exception as e:
             errors[o["id"]] = "انتخاب نماد ممکن نشد: " + repr(e)[:100]
             continue
-        got, last_name = None, None
-        for _ in range(SYMBOL_WAIT_MS // 700):
-            page.wait_for_timeout(700)
-            try:
-                cand = analysis_from(page.evaluate(JS))
-            except Exception:
-                continue
-            if not cand or not cand.get("name"):
-                continue
-            last_name = cand["name"]
-            ck = sym_key(cand["name"])
-            same = ck == want or ((want in ck or ck in want) and ck != prev_name)
-            if same and (cand["ma"] or cand["indicators"] or cand["pivots"]):
-                page.wait_for_timeout(900)                  # جدول‌ها بعد از عنوان کامل می‌شوند
-                try:
-                    cand2 = analysis_from(page.evaluate(JS))
-                except Exception:
-                    cand2 = None
-                got = cand2 if cand2 and sym_key(cand2.get("name") or "") == ck else cand
-                break
-        if not got:
+        base, sig, ck, last_name = read_panel(page, want, prev_name, prev_sig, min_wait=1500)
+        if not base:
             errors[o["id"]] = f"تحلیل «{o['label']}» بارگذاری نشد" + (f" (نام در پنل: {last_name})" if last_name else "")
             print("  ✗", errors[o["id"]], flush=True)
             continue
-        prev_name = sym_key(got["name"])
-        got.update({"id": o["id"], "label": o["label"], "captured_at": time.time()})
-        results[o["id"]] = got
-        print(f"  ✓ {o['label']}: {got['overall'].get('verdict')}", flush=True)
+        prev_name, prev_sig = ck, sig
+        frames = {}
+        now_t = time.time()
+        for fid, _ in FRAMES:
+            if time.time() > t_end + 40:              # فرصت اضافه برای تمام کردن همین نماد
+                break
+            if not click_frame(page, fid):
+                errors[f"{o['id']}/{fid}"] = "دکمه‌ی تایم‌فریم پیدا نشد"
+                frames_ok = frames_ok or False
+                continue
+            frames_ok = True
+            if not wait_frame_active(page, fid):
+                errors[f"{o['id']}/{fid}"] = "دکمه‌ی تایم‌فریم فعال نشد"
+                continue
+            fr, fsig, fck, lname = read_panel(page, want, "", prev_sig)
+            if not fr:
+                errors[f"{o['id']}/{fid}"] = "تحلیل این تایم‌فریم بارگذاری نشد" + (f" (نام در پنل: {lname})" if lname else "")
+                continue
+            prev_sig = fsig
+            fr["captured_at"] = time.time()
+            frames[fid] = fr
+        if not frames:
+            if frames_ok is False:                    # صفحه اصلاً تایم‌فریم ندارد: همان پنل پیش‌فرض
+                base["captured_at"] = now_t
+                frames["default"] = base
+            else:
+                errors[o["id"]] = f"هیچ تایم‌فریمی برای «{o['label']}» خوانده نشد"
+                print("  ✗", errors[o["id"]], flush=True)
+                continue
+        old = (prev_by.get(o["id"]) or {}).get("frames") or {}
+        for fid, fr in old.items():                   # تایم‌فریمی که این بار نیامد، خوانش قبلی (تازه‌تر از ۲۴ ساعت) می‌ماند
+            if fid not in frames and time.time() - fr.get("captured_at", 0) < ANALYSIS_MAX_AGE:
+                frames[fid] = fr
+        results[o["id"]] = make_entry(o, frames)
+        got = {k: v["overall"].get("verdict") for k, v in frames.items()}
+        print(f"  ✓ {o['label']}: {got}", flush=True)
+        prev_name = want
 
-    final = []
-    now = time.time()
-    for o in opts:                                          # به ترتیب لیست سایت؛ قدیمی‌ها نگه داشته می‌شوند
+    final, now = [], time.time()
+    for o in opts:                                    # به ترتیب لیست سایت؛ قدیمی‌ها نگه داشته می‌شوند
         x = results.get(o["id"]) or prev_by.get(o["id"])
         if x and now - x.get("captured_at", 0) < ANALYSIS_MAX_AGE:
             final.append(x)
     return final, (start + done) % max(n, 1), results
+
+
+def make_entry(o, frames):
+    primary = PRIMARY_FRAME if PRIMARY_FRAME in frames else ("default" if "default" in frames else next(iter(frames)))
+    p = frames[primary]
+    e = {"id": o["id"], "label": o["label"], "name": p.get("name"), "frames": frames, "primary": primary,
+         "captured_at": time.time()}
+    for k in ("stamp", "pivots", "indicators", "ind_summary", "ma", "ma_summary", "overall"):
+        e[k] = p.get(k)                               # کپی بازه‌ی اصلی در سطح بالا (برای ربات تلگرام)
+    return e
 
 
 # ---------------------------------------------------------------- اجرا
@@ -493,6 +709,7 @@ def open_source(p, url, prev_prices):
         found = pick_core(tables, prev_prices)
         print("  جدول‌ها:", [(t["title"], len(t["items"])) for t in tables], flush=True)
         if "g18" in found:
+            dump_ticker(data["leaves"])
             if "herat" not in found:
                 v, why = herat_from_ticker(data["leaves"], found)
                 if v:
@@ -509,6 +726,7 @@ def open_source(p, url, prev_prices):
 
 def main():
     os.makedirs("debug", exist_ok=True)
+    print("نسخه‌ی فایل:", VERSION, flush=True)
     prev_prices = {k: v for k, v in jload("prices.json", {}).items() if isinstance(v, dict) and "toman" in v}
     prev_an = jload("analysis.json", {})
     opened = None
@@ -525,6 +743,16 @@ def main():
             print("هیچ‌کدام از سایت‌ها قیمت معتبر نداد. فایل‌های قبلی دست‌نخورده ماندند.", flush=True)
             sys.exit(1)
         b, pg, data, tables, found = opened
+        if "herat" not in found:
+            try:
+                v, why = herat_from_select(pg, found)
+                if v:
+                    found["herat"] = {"toman": v, "unit": "toman", "change": None, "time": ""}
+                    print("دلار هرات از لیست کشویی خوانده شد:", v, flush=True)
+                else:
+                    print("دلار هرات (راه دوم) خوانده نشد:", why, flush=True)
+            except Exception as e:
+                print("دلار هرات (راه دوم) خطا:", repr(e)[:150], flush=True)
         errors, analyses, cursor = {}, [], 0
         try:
             analyses, cursor, _ = grab_analyses(pg, prev_an, errors)
@@ -543,7 +771,7 @@ def main():
     json.dump(errors, open("debug/analysis_errors.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     if analyses:
-        json.dump({"fetched_at": now, "updated": tehran.strftime("%Y-%m-%d %H:%M"), "cursor": cursor,
+        json.dump({"version": VERSION, "fetched_at": now, "updated": tehran.strftime("%Y-%m-%d %H:%M"), "cursor": cursor,
                    "errors": errors, "list": analyses},
                   open("analysis.json", "w", encoding="utf-8"), ensure_ascii=False)
     groups = {}
@@ -555,9 +783,16 @@ def main():
               open("market.json", "w", encoding="utf-8"), ensure_ascii=False)
 
     out = {}
-    for k, v in prev_prices.items():          # قیمتی که این بار تازه نشد، کهنه علامت می‌خورد
+    for k, v in prev_prices.items():          # قیمت قبلیِ تازه‌نشده: فقط تا ۲ ساعت و فقط اگر منطقی باشد نگه داشته می‌شود
+        if k in found or now - v.get("ts", 0) > 2 * 3600:
+            continue
         v["stale"] = True
         out[k] = v
+    kept, dropped = sanity({k: {"toman": v["toman"]} for k, v in out.items()})
+    for k in list(out):
+        if k not in kept:
+            print("قیمت قدیمی حذف شد:", k, flush=True)
+            del out[k]
     for k, v in found.items():
         age = age_min(v.get("time"), tehran)
         out[k] = {"symbol": "site", "toman": v["toman"], "unit": v["unit"], "change": v["change"],

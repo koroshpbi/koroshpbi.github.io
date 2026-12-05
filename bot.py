@@ -77,6 +77,12 @@ def build_analysis(lst):
     o = a.get("overall") or {}
     if o.get("verdict"):
         lines.append(f"جمع‌بندی کلی: {icon(o['verdict'])} <b>{html.escape(o['verdict'])}</b> ({counts(o)})")
+    fr = a.get("frames") or {}
+    names = {"weekly": "هفتگی", "daily": "روزانه", "h5": "۵ ساعته", "h1": "۱ ساعته"}
+    parts = [f"{names[k]} {icon((fr[k].get('overall') or {}).get('verdict'))} {html.escape((fr[k].get('overall') or {}).get('verdict') or '—')}"
+             for k in ("weekly", "daily", "h5", "h1") if k in fr]
+    if len(parts) > 1:
+        lines.append("تایم‌فریم‌ها: " + " | ".join(parts))
     s = a.get("ma_summary") or {}
     if s.get("result"):
         lines.append(f"میانگین‌های متحرک: {icon(s['result'])} {html.escape(s['result'])} ({counts(s)})")

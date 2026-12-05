@@ -113,6 +113,11 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .sg.neu{color:var(--neu);background:rgba(139,147,161,.15)}.sg.sat{color:var(--ink);background:rgba(0,0,0,.08)}
 .an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .an2 .wide{grid-column:1/-1}
+.frs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.fr{font:inherit;cursor:pointer;min-width:92px;padding:9px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.fr b{font-size:14px}.fr small{font-size:12px;font-weight:700}.fr small.buy{color:var(--up)}.fr small.sell{color:var(--dn)}.fr small.neu,.fr small.sat{color:var(--neu)}
+.fr.on{border-color:var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 4px 14px rgba(184,137,43,.25)}.fr.on b{color:#1d1503}.fr.on small{color:#1d1503}
+.ver{margin-top:6px;font-size:11px;opacity:.55}
 .selwrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
 .selwrap label{font-weight:700;color:var(--mut);font-size:14px}
 .selwrap select{font:inherit;min-width:220px;max-width:100%;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2,#e7c46a));color:#1d1503;font-weight:700;cursor:pointer}
@@ -121,6 +126,8 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .vis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
 .vis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:96px}
 .vis b{display:block;font-size:18px;color:var(--price)}.vis span{font-size:12px}
+.vis .on{border-color:#2e9e5b}.vis .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e9e5b;margin-left:6px;animation:pl 1.6s infinite}
+.vis .off span{color:var(--mut)}@keyframes pl{50%{opacity:.35}}
 </style>
 </head>
 <body>
@@ -155,6 +162,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
   <section id="analysis">
     <h2>تحلیل تکنیکال</h2>
     <div class="selwrap"><label for="anSel">انتخاب نماد</label><select id="anSel" aria-label="انتخاب نماد برای تحلیل"></select><span class="meta" id="anCnt"></span></div>
+    <div class="frs" id="anFr"></div>
     <div class="an" id="anBox"><p class="note">در حال دریافت تحلیل…</p></div>
     <p class="note" id="anNote"></p>
   </section>
@@ -191,7 +199,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 </main>
 <div id="lb" hidden><button id="lbx" aria-label="بستن">✕</button><button id="lbp" aria-label="قبلی">‹</button><img id="lbi" alt=""><button id="lbn" aria-label="بعدی">›</button><div id="lbc"></div></div>
 <div class="vis" id="vis" hidden></div>
-<footer>قیمت‌ها اطلاع‌رسانی‌اند و برای خرید نهایی با فروشگاه هماهنگ کنید.</footer>
+<footer>قیمت‌ها اطلاع‌رسانی‌اند و برای خرید نهایی با فروشگاه هماهنگ کنید.<div class="ver" id="ver">نسخه‌ی سایت: v5</div></footer>
 
 <script>
 /* ===== تنظیمات: این بخش را با اطلاعات خودتان عوض کنید ===== */
@@ -330,7 +338,7 @@ function imgsOf(i){return i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[])}
 function picHtml(i){
   const im=imgsOf(i);
   if(!im.length)return '<div class="pic">'+catOf(i.c).e+'</div>';
-  return '<div class="pic" data-id="'+esc(i.id)+'"><img src="'+esc(im[0])+'" alt="'+esc(i.n)+'" loading="lazy" decoding="async">'+(im.length>1?'<span class="cnt">'+fmt(im.length)+' عکس</span>':"")+'</div>';
+  return '<div class="pic" data-id="'+esc(i.id)+'"><img src="'+esc((i.thumbs&&i.thumbs[0])||im[0])+'" alt="'+esc(i.n)+'" loading="lazy" decoding="async">'+(im.length>1?'<span class="cnt">'+fmt(im.length)+' عکس</span>':"")+'</div>';
 }
 let lbList=[],lbK=0;
 function lbShow(){$("lbi").src=lbList[lbK];$("lbc").textContent=lbList.length>1?fmt(lbK+1)+" / "+fmt(lbList.length):"";$("lbp").hidden=$("lbn").hidden=lbList.length<2}
@@ -430,7 +438,8 @@ function ageTick(){
 setInterval(ageTick,15000);
 
 /* ===== تحلیل تکنیکال + گیج ===== */
-let AN=null,anId=null;
+let AN=null,anId=null,anFr=null;
+const FRL={weekly:"هفتگی",daily:"روزانه",h5:"۵ ساعته",h1:"۱ ساعته",default:"پیش‌فرض"};
 const sgCls=t=>/اشباع/.test(t||"")?"sat":/خرید/.test(t||"")?"buy":/فروش/.test(t||"")?"sell":"neu";
 const sg=t=>t?`<span class="sg ${sgCls(t)}">${esc(t)}</span>`:"";
 function gauge(o){
@@ -457,8 +466,12 @@ const sumLine=s=>s&&(s.result||s.buy!=null)?`<div class="sum">نتیجه: <b>${e
 const nv=v=>v==null?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
 function renderAn(){
   if(!AN||!AN.list||!AN.list.length)return;
-  const L=AN.list,a=L.find(x=>x.id===anId)||L[0],o=a.overall||{};
+  const L=AN.list,a=L.find(x=>x.id===anId)||L[0];
   anId=a.id;
+  const FR=a.frames||{},ids=["weekly","daily","h5","h1","default"].filter(k=>FR[k]);
+  const fid=ids.includes(anFr)?anFr:(ids.includes(a.primary)?a.primary:ids[0]);anFr=fid;
+  const f=ids.length?FR[fid]:a,o=f.overall||{};
+  $("anFr").innerHTML=ids.length>1?ids.map(k=>{const v=(FR[k].overall||{}).verdict;return `<button class="fr${k===fid?" on":""}" data-f="${k}"><b>${FRL[k]}</b><small class="${sgCls(v)}">${esc(v||"—")}</small></button>`}).join(""):"";
   const sel=$("anSel"),opts=L.map(x=>`<option value="${esc(x.id)}">${esc(x.label||x.id)}</option>`).join("");
   if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts}
   sel.value=anId;$("anCnt").textContent=fmt(L.length)+" نماد";
@@ -467,29 +480,56 @@ function renderAn(){
     <div class="meta">نشانگر خرید یا فروش ${esc(a.name||a.label||"")} بر اساس اندیکاتورهای تکنیکال</div>
     <div class="verd ${vc}">${esc(o.verdict||"—")}</div>
     <div class="cnts"><div class="s"><b>${fmt(o.sell||0)}</b><span>موقعیت فروش</span></div><div class="z"><b>${fmt(o.neutral||0)}</b><span>خنثی</span></div><div class="b"><b>${fmt(o.buy||0)}</b><span>موقعیت خرید</span></div></div>
-    ${a.stamp?`<div class="meta" style="margin-top:8px">آخرین تحلیل: ${esc(a.stamp)}</div>`:""}</div></div><div class="an2">`;
-  if((a.ma||[]).length)h+=anTable("میانگین متحرک",["دوره","ساده","نمایی"],a.ma.map(r=>`<tr><td class="n">${esc(r.period)}</td><td>${r.simple?nv(r.simple.value)+"<br>"+sg(r.simple.signal):"—"}</td><td>${r.exp?nv(r.exp.value)+"<br>"+sg(r.exp.signal):"—"}</td></tr>`).join(""),sumLine(a.ma_summary));
-  if((a.indicators||[]).length)h+=anTable("اندیکاتورهای تحلیل تکنیکال",["نام","مقدار","توصیه"],a.indicators.map(r=>`<tr><td class="n" dir="ltr" style="text-align:right">${esc(r.name)}</td><td>${nv(r.value)}</td><td>${sg(r.signal)}</td></tr>`).join(""),sumLine(a.ind_summary));
-  if((a.pivots||[]).length)h+=anTable("نقاط محوری",["نام","حمایت ۲","حمایت ۱","محوری","مقاومت ۱","مقاومت ۲"],a.pivots.map(r=>`<tr><td class="n">${esc(r.name)}</td><td>${nv(r.s2)}</td><td>${nv(r.s1)}</td><td><b>${nv(r.p)}</b></td><td>${nv(r.r1)}</td><td>${nv(r.r2)}</td></tr>`).join(""));
+    ${f.stamp?`<div class="meta" style="margin-top:8px">آخرین تحلیل: ${esc(f.stamp)}</div>`:""}</div></div><div class="an2">`;
+  if((f.ma||[]).length)h+=anTable("میانگین متحرک",["دوره","ساده","نمایی"],f.ma.map(r=>`<tr><td class="n">${esc(r.period)}</td><td>${r.simple?nv(r.simple.value)+"<br>"+sg(r.simple.signal):"—"}</td><td>${r.exp?nv(r.exp.value)+"<br>"+sg(r.exp.signal):"—"}</td></tr>`).join(""),sumLine(a.ma_summary));
+  if((f.indicators||[]).length)h+=anTable("اندیکاتورهای تحلیل تکنیکال",["نام","مقدار","توصیه"],f.indicators.map(r=>`<tr><td class="n" dir="ltr" style="text-align:right">${esc(r.name)}</td><td>${nv(r.value)}</td><td>${sg(r.signal)}</td></tr>`).join(""),sumLine(a.ind_summary));
+  if((f.pivots||[]).length)h+=anTable("نقاط محوری",["نام","حمایت ۲","حمایت ۱","محوری","مقاومت ۱","مقاومت ۲"],f.pivots.map(r=>`<tr><td class="n">${esc(r.name)}</td><td>${nv(r.s2)}</td><td>${nv(r.s1)}</td><td><b>${nv(r.p)}</b></td><td>${nv(r.r1)}</td><td>${nv(r.r2)}</td></tr>`).join(""));
   $("anBox").innerHTML=h+"</div>";
   $("anNote").textContent="این تحلیل صرفاً اطلاع‌رسانی است و توصیه‌ی خرید یا فروش نیست.";
 }
 $("anSel").onchange=e=>{anId=e.target.value;renderAn()};
-async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn()}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
+$("anFr").onclick=e=>{const b=e.target.closest("[data-f]");if(b){anFr=b.dataset.f;renderAn()}};
+async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn();$("ver").textContent="نسخه‌ی سایت: v5 · داده‌ی تحلیل: "+(AN.version||"قدیمی")+" · "+(AN.updated||"")}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
 
-/* ===== آمار بازدید (سرویس رایگان counterapi.dev؛ اگر در دسترس نبود مخفی می‌ماند) ===== */
+/* ===== آمار بازدید و تعداد آنلاین =====
+   شمارنده‌ی رایگان بدون سرور: اول counterapi.dev، اگر جواب نداد abacus. «آنلاین» تقریبی است: هر بازدیدکننده‌ی فعال
+   در هر بازه‌ی ۵ دقیقه یک بار خودش را می‌شمارد و عدد همان بازه نمایش داده می‌شود. */
 (async function(){
   const NS="site-"+(location.hostname||"local").replace(/[^a-z0-9]/gi,"-").toLowerCase();
   const day=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
-  const call=async(key,inc)=>{const r=await fetch(`https://api.counterapi.dev/v1/${NS}/${key}/${inc?"up":""}`,{cache:"no-store"});if(!r.ok)throw 0;return (await r.json()).count};
+  const PROV=[
+    {n:"c",url:(k,u)=>`https://api.counterapi.dev/v1/${NS}/${k}/${u?"up":""}`,val:j=>j&&j.count},
+    {n:"a",url:(k,u)=>`https://abacus.jasoncameron.dev/${u?"hit":"get"}/${NS}/${k}`,val:j=>j&&j.value}];
+  let prov=null;
+  const ask=async url=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+    try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+  const call=async(k,up)=>{for(const p of (prov?[prov]:PROV)){try{const v=p.val(await ask(p.url(k,up)));if(typeof v==="number"){prov=p;return v}}catch(e){}}return null};
   const once=(store,k)=>{try{if(store.getItem(k))return false;store.setItem(k,"1");return true}catch(e){return true}};
-  const R=await Promise.allSettled([
-    call("views",once(sessionStorage,"v1")),
-    call("d-"+day,once(sessionStorage,"d-"+day)),
-    call("unique",once(localStorage,"u1"))]);
-  const v=R.map(x=>x.status==="fulfilled"?x.value:null);
-  const box=[["کل بازدید",v[0]],["بازدید امروز",v[1]],["بازدیدکننده یکتا",v[2]]].filter(x=>x[1]!=null);
-  if(box.length){$("vis").innerHTML=box.map(([l,n])=>`<div><b>${fmt(n)}</b><span>${l}</span></div>`).join("");$("vis").hidden=false}
+  const S={views:null,today:null,uniq:null,online:null};
+  const draw=()=>{
+    const box=[["کل بازدید",S.views],["بازدید امروز",S.today],["بازدیدکننده یکتا",S.uniq]].filter(x=>x[1]!=null);
+    let h=box.map(([l,n])=>`<div><b>${fmt(n)}</b><span>${l}</span></div>`).join("");
+    if(S.online!=null)h=`<div class="on"><b><i class="dot"></i>${fmt(Math.max(1,S.online))}</b><span>آنلاین (۵ دقیقه‌ی اخیر)</span></div>`+h;
+    if(!h)h='<div class="off"><span>آمار بازدید فعلاً در دسترس نیست</span></div>';
+    $("vis").innerHTML=h;$("vis").hidden=false;
+  };
+  S.views=await call("views",once(sessionStorage,"v1"));
+  S.today=await call("d-"+day,once(sessionStorage,"d-"+day));
+  S.uniq=await call("unique",once(localStorage,"u1"));
+  draw();
+  if(!prov)return;                                   // هیچ سرویسی جواب نداد؛ «آنلاین» هم معنی ندارد
+  const BK=300000;let lastB=null;
+  async function beat(){
+    if(document.hidden)return;
+    const b=Math.floor(Date.now()/BK);let cur=null;
+    if(b!==lastB){lastB=b;cur=await call("o"+b,true)}  // من در این بازه آنلاین هستم
+    else cur=await call("o"+b,false);
+    if(cur==null)return;
+    let prev=0;
+    if((Date.now()-b*BK)<100000)prev=(await call("o"+(b-1),false))||0;   // اول بازه هنوز همه نشمرده‌اند
+    S.online=Math.max(cur,prev);draw();
+  }
+  beat();setInterval(beat,90000);
 })();
 loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);setInterval(()=>{if(!document.hidden)loadAn()},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadMarket()}});
 
