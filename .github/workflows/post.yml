@@ -14,7 +14,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,7 @@ jobs:
         run: python fetch_site.py
         env:
           SOURCE_URL: ${{ vars.SOURCE_URL }}
+          ANALYSIS_BUDGET: "150"      # ثانیه برای خواندن تحلیل نمادها در هر اجرا (بقیه در اجرای بعدی)
 
       - name: Debug files
         if: always()
