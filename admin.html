@@ -16,7 +16,7 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 18px;background:var(
 [hidden]{display:none!important}
 </style></head><body><div class="w">
 <div class="box"><h1>🔒 مدیریت نمونه‌کارها</h1>
-<label>توکن گیت‌هاب (فقط روی همین دستگاه ذخیره می‌شود)</label><input id="tok" type="password" autocomplete="off">
+<label>توکن گیت‌هاب (فقط روی همین دستگاه ذخیره می‌شود؛ باید اجازه‌ی Contents: Read and write داشته باشد)</label><input id="tok" type="password" autocomplete="off">
 <label>نام کاربری گیت‌هاب</label><input id="own"><label>نام ریپو</label><input id="rep"></div>
 <div class="box"><h1>افزودن کار جدید</h1>
 <label>اسم کار</label><input id="n">
@@ -35,7 +35,18 @@ const parts=location.pathname.split("/").filter(Boolean);
 $("rep").value=parts.length>1?parts[0]:(host.endsWith("github.io")?host:"");
 try{$("tok").value=localStorage.getItem("gt")||""}catch(e){}
 const say=s=>{$("st").textContent=s};
-const H=()=>({Authorization:"Bearer "+$("tok").value.trim(),Accept:"application/vnd.github+json"});
+const tokv=()=>$("tok").value.replace(/[\s\u200b-\u200f\u202a-\u202e\ufeff]+/g,"");
+const H=()=>({Authorization:"Bearer "+tokv(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+function explain(e){
+  const m=String((e&&e.message)||e||"");
+  if(/^401/.test(m))return "توکن معتبر نیست یا منقضی شده (401). یک توکن جدید بسازید و فقط خود توکن را، بدون فاصله، در کادر بالا بچسبانید.";
+  if(/^403/.test(m))return "توکن اجازه‌ی نوشتن ندارد (403). هنگام ساخت توکن، Contents را روی Read and write بگذارید.";
+  if(/^404/.test(m))return "ریپو پیدا نشد یا توکن به این ریپو دسترسی ندارد (404). نام کاربری و نام ریپو را بررسی کنید.";
+  if(m==="DECODE")return "این عکس باز نشد. اگر فرمت HEIC است، در تنظیمات دوربین گوشی حالت «Most Compatible» را بزنید، یا عکس را از برنامه‌ی Photos/Gallery انتخاب کنید (نه از Files).";
+  if(m==="CANVAS")return "ساختن نسخه‌ی کوچک‌شده‌ی عکس ممکن نشد (حافظه‌ی دستگاه کم است). عکس‌ها را یکی‌یکی بفرستید.";
+  if(m==="READ")return "خواندن عکس ممکن نشد؛ دوباره انتخابش کنید.";
+  return m||"خطای ناشناخته";
+}
 async function api(p,m,b){
   const r=await fetch(`https://api.github.com/repos/${$("own").value.trim()}/${$("rep").value.trim()}/contents/${p}`,{method:m||"GET",headers:H(),cache:"no-store",body:b?JSON.stringify(b):undefined});
   if(r.status===404&&(!m||m==="GET"))return null;
@@ -53,29 +64,45 @@ const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
 const enc=s=>btoa(unescape(encodeURIComponent(s)));
 async function getWorks(){const f=await api("works.json");return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{sha:undefined,list:[]}}
 const putWorks=(list,sha,msg)=>api("works.json","PUT",{message:msg,content:enc(JSON.stringify(list,null,1)),sha});
-function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.88).split(",")[1])};im.onerror=no;im.src=URL.createObjectURL(file)})}
+async function decode(file){
+  try{if(window.createImageBitmap)return await createImageBitmap(file)}catch(e){}
+  return await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("DECODE"))};im.src=u});
+}
+async function prep(src,maxSide,q){
+  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
+  if(!w||!h)throw new Error("DECODE");
+  const s=Math.min(1,maxSide/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  const g=c.getContext("2d");if(!g)throw new Error("CANVAS");
+  g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(src,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q));
+  c.width=c.height=1;
+  if(!blob)throw new Error("CANVAS");
+  return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=()=>no(new Error("READ"));fr.readAsDataURL(blob)});
+}
 function render(list){
   $("list").textContent="";
   if(!list.length){$("list").textContent="هنوز کاری ثبت نشده";return}
   list.forEach(x=>{const d=document.createElement("div");d.className="it";const s=document.createElement("span");s.textContent=`${x.sold?"[فروخته شد] ":""}${x.n} · ${x.w>0?x.w+" گرم · ":""}${x.k?"عیار "+x.k:(x.t==="new"?"نو":"دست‌دوم")}`;const b=document.createElement("button");b.textContent="حذف";b.onclick=()=>del(x.id);const sb=document.createElement("button");sb.textContent=x.sold?"موجود شد":"فروخته شد";sb.style.background="#777";sb.onclick=()=>sold(x.id);d.append(s,sb,b);$("list").appendChild(d)});
 }
-async function refresh(){try{render((await getWorks()).list)}catch(e){say("خطا: "+e.message)}}
+async function refresh(){try{render((await getWorks()).list)}catch(e){say("خطا: "+explain(e))}}
 async function del(id){
   if(!confirm("این کار حذف شود؟"))return;
   try{
     let x;
     await retry(async()=>{const cur=await getWorks();x=cur.list.find(y=>y.id===id);await putWorks(cur.list.filter(y=>y.id!==id),cur.sha,"remove work")});
-    const all=x?[...(x.imgs||[]),...((x.img&&!(x.imgs||[]).includes(x.img))?[x.img]:[])]:[];
+    const all=x?[...(x.imgs||[]),...(x.thumbs||[]),...((x.img&&!(x.imgs||[]).includes(x.img))?[x.img]:[])]:[];
     for(const p of all){await retry(async()=>{const f=await api(p);if(f)await api(p,"DELETE",{message:"remove photo",sha:f.sha})})}
     say("حذف شد ✓");refresh();
-  }catch(e){say("خطا: "+e.message)}
+  }catch(e){say("خطا: "+explain(e))}
 }
 async function sold(id){
   try{
     let list;
     await retry(async()=>{const cur=await getWorks(),x=cur.list.find(y=>y.id===id);if(!x)return;x.sold=!x.sold;await putWorks(cur.list,cur.sha,"toggle sold");list=cur.list});
     say("ذخیره شد ✓");if(list)render(list);
-  }catch(e){say("خطا: "+e.message)}
+  }catch(e){say("خطا: "+explain(e))}
 }
 const SPEC=["parsian","abshodeh","emami","bahar","nim","rob","gerami"],KEYS=["emami","bahar","nim","rob","gerami"];
 function sync(){
@@ -89,25 +116,33 @@ $("ref").onclick=refresh;
 $("add").onclick=async()=>{
   const n=$("n").value.trim(),w=parseFloat($("w").value),files=[...$("f").files];
   const KEYC=["emami","bahar","nim","rob","gerami"];
-  if(!$("tok").value.trim()){say("توکن را وارد کنید");return}
+  if(!tokv()){say("توکن را وارد کنید");return}
   if(!n||(!(w>0)&&!KEYC.includes($("c").value))){say("اسم و وزن را وارد کنید (برای سکه‌های امامی، بهار، نیم، ربع و گرمی وزن لازم نیست)");return}
   $("add").disabled=true;
   try{
-    try{localStorage.setItem("gt",$("tok").value.trim())}catch(e){}
-    const id=Date.now().toString(36),imgs=[];
+    $("tok").value=tokv();
+    say("بررسی توکن…");
+    await getWorks();                                  // اگر توکن اشتباه باشد همین‌جا و قبل از بارگذاری عکس‌ها خطا می‌دهد
+    try{localStorage.setItem("gt",tokv())}catch(e){}
+    const id=Date.now().toString(36),imgs=[],thumbs=[];
     for(let k=0;k<files.length;k++){
+      say("آماده‌سازی عکس "+(k+1)+" از "+files.length+"…");
+      const src=await decode(files[k]);
+      let full,thumb;
+      try{full=await prep(src,3200,.93);thumb=await prep(src,900,.82)}finally{if(src.close)src.close()}
       say("در حال بارگذاری عکس "+(k+1)+" از "+files.length+"…");
-      const path="works/"+id+"-"+(k+1)+".jpg",b64=await shrink(files[k]);
-      await retry(()=>api(path,"PUT",{message:"add photo",content:b64}));
-      imgs.push(path);
+      const path="works/"+id+"-"+(k+1)+".jpg",tpath="works/"+id+"-"+(k+1)+"-t.jpg";
+      await retry(()=>api(path,"PUT",{message:"add photo",content:full}));
+      await retry(()=>api(tpath,"PUT",{message:"add thumbnail",content:thumb}));
+      imgs.push(path);thumbs.push(tpath);
     }
     say("در حال ثبت کار…");
-    const item={id:id,n:n,c:$("c").value,t:$("t").value,w:w>0?w:0,k:$("c").value==="abshodeh"?(parseFloat($("k").value)||750):undefined,img:imgs[0]||"",imgs:imgs,ts:Date.now()};
+    const item={id:id,n:n,c:$("c").value,t:$("t").value,w:w>0?w:0,k:$("c").value==="abshodeh"?(parseFloat($("k").value)||750):undefined,img:imgs[0]||"",imgs:imgs,thumbs:thumbs,ts:Date.now()};
     let list;
     await retry(async()=>{const cur=await getWorks();cur.list.push(item);await putWorks(cur.list,cur.sha,"add work");list=cur.list});
     $("n").value="";$("w").value="";$("f").value="";
     say("ثبت شد ✓ تا یکی دو دقیقه دیگر روی سایت دیده می‌شود");render(list);
-  }catch(e){say("خطا: "+e.message)}
+  }catch(e){say("خطا: "+explain(e))}
   $("add").disabled=false;
 };
 if($("tok").value)refresh();
