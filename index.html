@@ -113,6 +113,9 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .sg.neu{color:var(--neu);background:rgba(139,147,161,.15)}.sg.sat{color:var(--ink);background:rgba(0,0,0,.08)}
 .an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .an2 .wide{grid-column:1/-1}
+.selwrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.selwrap label{font-weight:700;color:var(--mut);font-size:14px}
+.selwrap select{font:inherit;min-width:220px;max-width:100%;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2,#e7c46a));color:#1d1503;font-weight:700;cursor:pointer}
 .sum{padding:8px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 .sum b{color:var(--ink)}
 .vis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
@@ -151,7 +154,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 
   <section id="analysis">
     <h2>تحلیل تکنیکال</h2>
-    <div class="tabs" id="anTabs"></div>
+    <div class="selwrap"><label for="anSel">انتخاب نماد</label><select id="anSel" aria-label="انتخاب نماد برای تحلیل"></select><span class="meta" id="anCnt"></span></div>
     <div class="an" id="anBox"><p class="note">در حال دریافت تحلیل…</p></div>
     <p class="note" id="anNote"></p>
   </section>
@@ -427,7 +430,7 @@ function ageTick(){
 setInterval(ageTick,15000);
 
 /* ===== تحلیل تکنیکال + گیج ===== */
-let AN=null,anSel=0;
+let AN=null,anId=null;
 const sgCls=t=>/اشباع/.test(t||"")?"sat":/خرید/.test(t||"")?"buy":/فروش/.test(t||"")?"sell":"neu";
 const sg=t=>t?`<span class="sg ${sgCls(t)}">${esc(t)}</span>`:"";
 function gauge(o){
@@ -454,8 +457,11 @@ const sumLine=s=>s&&(s.result||s.buy!=null)?`<div class="sum">نتیجه: <b>${e
 const nv=v=>v==null?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
 function renderAn(){
   if(!AN||!AN.list||!AN.list.length)return;
-  const L=AN.list,a=L[Math.min(anSel,L.length-1)],o=a.overall||{};
-  $("anTabs").innerHTML=L.map((x,i)=>`<button class="tab${i===anSel?" on":""}" data-i="${i}">${esc(x.label||x.id)}</button>`).join("");
+  const L=AN.list,a=L.find(x=>x.id===anId)||L[0],o=a.overall||{};
+  anId=a.id;
+  const sel=$("anSel"),opts=L.map(x=>`<option value="${esc(x.id)}">${esc(x.label||x.id)}</option>`).join("");
+  if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts}
+  sel.value=anId;$("anCnt").textContent=fmt(L.length)+" نماد";
   const vc=sgCls(o.verdict);
   let h=`<div class="box gwrap"><div>${gauge(o)}</div><div>
     <div class="meta">نشانگر خرید یا فروش ${esc(a.name||a.label||"")} بر اساس اندیکاتورهای تکنیکال</div>
@@ -468,7 +474,7 @@ function renderAn(){
   $("anBox").innerHTML=h+"</div>";
   $("anNote").textContent="این تحلیل صرفاً اطلاع‌رسانی است و توصیه‌ی خرید یا فروش نیست.";
 }
-$("anTabs").onclick=e=>{const b=e.target.closest("[data-i]");if(b){anSel=+b.dataset.i;renderAn()}};
+$("anSel").onchange=e=>{anId=e.target.value;renderAn()};
 async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn()}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
 
 /* ===== آمار بازدید (سرویس رایگان counterapi.dev؛ اگر در دسترس نبود مخفی می‌ماند) ===== */
@@ -485,7 +491,7 @@ async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now
   const box=[["کل بازدید",v[0]],["بازدید امروز",v[1]],["بازدیدکننده یکتا",v[2]]].filter(x=>x[1]!=null);
   if(box.length){$("vis").innerHTML=box.map(([l,n])=>`<div><b>${fmt(n)}</b><span>${l}</span></div>`).join("");$("vis").hidden=false}
 })();
-loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);setInterval(()=>{if(!document.hidden)loadAn()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadMarket()}});
+loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);setInterval(()=>{if(!document.hidden)loadAn()},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadMarket()}});
 
 </script>
 </body>

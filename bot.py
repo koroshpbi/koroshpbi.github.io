@@ -72,7 +72,7 @@ def counts(d):
 def build_analysis(lst):
     if not lst:
         return []
-    a = lst[0]
+    a = lst[int(time.time() // 3600) % len(lst)]      # هر ساعت نماد بعدی (چرخشی)
     lines = ["", f"📈 <b>تحلیل تکنیکال {html.escape(a.get('name') or a.get('label') or 'دلار')}</b>"]
     o = a.get("overall") or {}
     if o.get("verdict"):
@@ -96,13 +96,12 @@ def build_analysis(lst):
         lines.append("اندیکاتورها:")
         for r in inds:
             lines.append(f"{html.escape(r['name'])}: {num(r['value'])} {icon(r['signal'])} {html.escape(r['signal'])}")
-    others = [f"{html.escape(x.get('label') or x['id'])}: {icon((x.get('overall') or {}).get('verdict'))} "
-              f"{html.escape((x.get('overall') or {}).get('verdict') or '—')}" for x in lst[1:]
-              if (x.get("overall") or {}).get("verdict")]
-    if others:
+    pv = a.get("pivots") or []
+    if pv:
         lines.append("")
-        lines.append("سایر نمادها:")
-        lines += others
+        lines.append("نقاط محوری (حمایت ۲ | حمایت ۱ | محوری | مقاومت ۱ | مقاومت ۲):")
+        for r in pv:
+            lines.append(f"{html.escape(r.get('name', ''))}: " + " | ".join(num(r.get(k)) for k in ("s2", "s1", "p", "r1", "r2")))
     lines.append("<i>اطلاع‌رسانی است، توصیه مالی نیست.</i>")
     return lines
 
