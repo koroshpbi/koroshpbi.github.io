@@ -27,7 +27,7 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-07-v7-charts"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-08-v8-charts-fix"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -745,6 +745,8 @@ def grab_charts(page, errors):
     loc = page.locator("select").nth(sel["i"])
     t_end = time.time() + ANALYSIS_BUDGET
     done_keys = []
+    seen_sig = {}
+    prices_now = jload("prices.json", {})
     for w in wanted:
         if time.time() > t_end:
             errors[w["key"]] = "زمان تمام شد؛ اجرای بعدی"
@@ -776,15 +778,20 @@ def grab_charts(page, errors):
                     continue
                 d = r["data"]
                 sig = (len(d), d[0][0], d[-1][0])
-                if sig != prev_sig:
+                if sig != prev_sig and sig != seen_sig.get(fid):
                     got = d
                     prev_sig = sig
                     break
+                last_err = "داده‌ی نماد قبلی هنوز روی نمودار است"
             if not got:
                 errors[f"{w['key']}/{fid}"] = "کندل بارگذاری نشد: " + last_err
                 continue
             c = clean_candles(got)
+            if len(c) >= 5 and not ratio_ok(w["key"], c[-1][4], prices_now):
+                errors[f"{w['key']}/{fid}"] = f"رد شد: قیمت کندل ({c[-1][4]}) با قیمت امروز نمی‌خواند"
+                continue
             if len(c) >= 5:
+                seen_sig[fid] = prev_sig
                 tfs[FRAME_TO_TF[fid]] = c[-TF_KEEP[FRAME_TO_TF[fid]]:]
         if tfs:
             json.dump({"key": w["key"], "name": CHART_NAMES.get(w["key"], w["label"]), "updated": time.time(), "tf": tfs},
@@ -799,7 +806,7 @@ def grab_charts(page, errors):
 def update_charts_index():
     syms = []
     for key, _ in CHART_KEYS:
-        if os.path.exists(f"charts/{key}.json") or os.path.exists(f"charts/m5-{key}.json"):
+        if any(os.path.exists(f"charts/{p}{key}.json") for p in ("", "m5-", "own-")):
             syms.append({"key": key, "name": CHART_NAMES[key]})
     if syms:
         json.dump({"updated": time.time(), "symbols": syms}, open("charts/index.json", "w", encoding="utf-8"),
@@ -842,6 +849,76 @@ def update_m5(ohlc, now_ms):
         elif not bars or bars[-1][0] < t0:
             bars.append([t0, o, h, l, c])
         json.dump({"key": key, "m5": bars[-M5_KEEP:]}, open(path, "w", encoding="utf-8"), separators=(",", ":"))
+        try:
+            merge_own(key, now_ms, o, h, l, c)
+        except Exception as e:
+            print("ثبت کندل خودی ناموفق:", key, repr(e)[:100], flush=True)
+
+
+
+TEH_MS = 12600000          # +03:30
+OWN_KEEP = {"h1": 1000, "d1": 1000, "w1": 400}
+
+
+def ratio_ok(key, close, prices=None):
+    """کندلی که قیمتش با قیمت امروزِ همین نماد نمی‌خواند (مثلاً نمودار دلار روی سکه) پذیرفته نمی‌شود."""
+    prices = prices if prices is not None else jload("prices.json", {})
+    ref = (prices.get(key) or {}).get("toman")
+    if not ref or not close:
+        return True
+    return 0.6 <= close / ref <= 1.6
+
+
+def _bucket(tf, ms):
+    if tf == "h1":
+        return (ms + TEH_MS) // 3600000 * 3600000 - TEH_MS
+    if tf == "d1":
+        return (ms + TEH_MS) // 86400000 * 86400000 - TEH_MS
+    off = 2 * 86400000                                   # هفته‌ی ایران از شنبه شروع می‌شود
+    return (ms + TEH_MS - off) // 604800000 * 604800000 + off - TEH_MS
+
+
+def merge_own(key, now_ms, o, h, l, c):
+    """کندل ۱ ساعته، روزانه و هفتگیِ «خودِ سایت» را از نمونه‌های قیمت می‌سازد؛ وقتی منبع خالی یا اشتباه بود جایگزین می‌شود."""
+    path = f"charts/own-{key}.json"
+    try:
+        tf = json.load(open(path, encoding="utf-8")).get("tf", {})
+    except Exception:
+        tf = {}
+    for name, keep in OWN_KEEP.items():
+        bars = tf.get(name, [])
+        b = _bucket(name, int(now_ms))
+        if bars and bars[-1][0] == b:
+            x = bars[-1]
+            x[2], x[3], x[4] = max(x[2], h), min(x[3], l), c
+        elif not bars or bars[-1][0] < b:
+            bars.append([b, bars[-1][4] if bars else o, max(h, o), min(l, o), c])
+            x = bars[-1]
+            x[2], x[3] = max(x[2], h, x[1]), min(x[3], l, x[1])
+        tf[name] = bars[-keep:]
+    json.dump({"key": key, "tf": tf}, open(path, "w", encoding="utf-8"), separators=(",", ":"))
+
+
+def purge_bad_charts():
+    """فایل‌های نموداری که قبلاً با داده‌ی نماد دیگر ذخیره شده‌اند را پاک می‌کند."""
+    prices = jload("prices.json", {})
+    for key, _ in CHART_KEYS:
+        path = f"charts/{key}.json"
+        if not os.path.exists(path):
+            continue
+        try:
+            d = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            os.remove(path)
+            continue
+        tf = {k: v for k, v in (d.get("tf") or {}).items() if v and ratio_ok(key, v[-1][4], prices)}
+        if len(tf) != len(d.get("tf") or {}):
+            print(f"نمودار اشتباه حذف شد: {key}", flush=True)
+        if tf:
+            d["tf"] = tf
+            json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        else:
+            os.remove(path)
 
 
 # ---------------------------------------------------------------- اجرا
@@ -979,6 +1056,7 @@ def main():
                     secs = int(os.environ.get("SAMPLE_SECONDS") or 60)
                     ohlc, n = sample_prices(pg, tehran, sanity(found)[0], secs)
                     update_m5(ohlc, time.time() * 1000)
+                    purge_bad_charts()
                     update_charts_index()
                     print(f"کندل ۵ دقیقه‌ای برای {len(ohlc)} نماد از {n} نمونه ثبت شد", flush=True)
                 except Exception as e:
@@ -986,6 +1064,7 @@ def main():
 
         if mode == "charts":
             errors = {}
+            purge_bad_charts()
             try:
                 keys = grab_charts(pg, errors)
                 update_charts_index()
