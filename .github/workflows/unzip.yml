@@ -1,0 +1,24 @@
+name: unzip-site
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site and clean old files
+        run: |
+          unzip -o -q gold-site.zip -x ".github/*" "README.md"
+          git rm -q --ignore-unmatch chart.js config.js site.js gold-site.zip
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "extract site v7" || echo "no changes"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && break
+            sleep 3
+          done
