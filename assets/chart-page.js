@@ -18,10 +18,19 @@
       var ch=KChart.mount($("chart"),{symbols:syms,initial:syms[0].key,
         load:function(key){
           var q="?_="+Math.floor(Date.now()/300000);
-          return Promise.all([
-            fetch("/charts/"+key+".json"+q).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}),
-            fetch("/charts/m5-"+key+".json"+q).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})
-          ]).then(function(a){var src={};var h=a[0].tf||{};for(var k in h)src[k]=h[k];src.m5=(a[1].m5||[]);return src})}});
+          var J=function(u){return fetch(u).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})};
+          return Promise.all([J("/charts/"+key+".json"+q),J("/charts/m5-"+key+".json"+q),J("/charts/own-"+key+".json"+q),
+            fetch("/prices.json"+q).then(function(r){return r.json()}).catch(function(){return{}})
+          ]).then(function(a){
+            var ref=a[3][key]&&a[3][key].toman;
+            var okv=function(b){if(!b||!b.length)return false;if(!ref)return true;var c=b[b.length-1][4],r=c/ref;return r>0.6&&r<1.6};
+            var src={},h=a[0].tf||{},own=a[2].tf||{};
+            ["h1","d1","w1"].forEach(function(k){
+              if(okv(h[k]))src[k]=h[k];            /* داده‌ی منبع فقط وقتی با قیمت امروزِ همین نماد بخواند */
+              else if(okv(own[k]))src[k]=own[k];   /* وگرنه کندلی که خود سایت ساخته */
+            });
+            src.m5=(a[1].m5||[]);
+            return src})}});
       function live(){fetch("/prices.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
         var k=ch.state.key,p=j[k];if(p&&p.toman&&p.ts&&Date.now()/1000-p.ts<1200)ch.setLive(p.toman,Date.now())}).catch(function(){})}
       live();setInterval(function(){if(!document.hidden)live()},10000);

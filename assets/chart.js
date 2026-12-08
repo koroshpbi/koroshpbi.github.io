@@ -95,7 +95,7 @@ function mount(root,opt){
   }
   function bucketStart(t,last,tf){if(tf.agg==="jm"){return null}return last[0]+Math.floor((t-last[0])/tf.ms)*tf.ms}
   function applyLive(p,t,quiet){
-    if(!S.bars.length||!isFinite(p))return;var tf=tfObj(),last=S.bars[S.bars.length-1];
+    if(!S.bars.length||!isFinite(p))return;var tf=tfObj(),last=S.bars[S.bars.length-1];if(last[4]>0&&(p/last[4]>1.6||p/last[4]<0.6))return;
     if(tf.agg==="jm"){if(jmKey(t)===jmKey(last[0])){last[4]=p;last[2]=Math.max(last[2],p);last[3]=Math.min(last[3],p)}}
     else{var st=bucketStart(t,last,tf);
       if(st<=last[0]){last[4]=p;last[2]=Math.max(last[2],p);last[3]=Math.min(last[3],p)}
