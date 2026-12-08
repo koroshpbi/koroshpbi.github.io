@@ -1,0 +1,61 @@
+name: update-analysis
+on:
+  schedule:
+    - cron: "*/15 * * * *"     # تحلیل کندتر است و جدا از قیمت‌ها اجرا می‌شود
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-analysis
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests playwright==1.48.0
+      - name: Cache browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.48.0-chromium
+      - run: python -m playwright install --with-deps chromium
+        if: steps.pw.outputs.cache-hit != 'true'
+      - run: python -m playwright install-deps chromium
+        if: steps.pw.outputs.cache-hit == 'true'
+
+      - name: Technical analysis (all symbols x 4 timeframes)
+        run: python fetch_site.py
+        env:
+          MODE: analysis
+          ANALYSIS_BUDGET: "420"     # ثانیه؛ اگر نمادها زیاد باشند اجرای بعدی از همان‌جا ادامه می‌دهد
+          SOURCE_URL: ${{ vars.SOURCE_URL }}
+
+      - name: Debug files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-analysis
+          path: debug/
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Save analysis for the website
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          [ -f analysis.json ] && git add analysis.json
+          git commit -m "update analysis" || echo "no changes"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && break
+            sleep 3
+          done
