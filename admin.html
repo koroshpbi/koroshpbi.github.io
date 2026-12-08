@@ -25,6 +25,7 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 18px;background:var(
 <label>وزن (گرم)</label><input id="w" type="number" min="0" step="0.01" inputmode="decimal"><label id="kl">عیار (مثلاً ۷۵۰)</label><input id="k" type="number" min="1" max="1000" step="0.1" inputmode="decimal" value="750">
 <label>عکس‌ها (می‌توانید چند عکس انتخاب کنید)</label><input id="f" type="file" accept="image/*" multiple>
 <button id="add">ثبت کار</button><div id="st"></div></div>
+<div class="box"><h1>📊 آمار سایت</h1><div id="stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:14px"></div><button id="stref">به‌روزرسانی آمار</button></div>
 <div class="box"><h1>کارهای ثبت‌شده</h1><div id="list"></div><button id="ref">نمایش لیست</button></div>
 </div>
 <script>
@@ -145,5 +146,21 @@ $("add").onclick=async()=>{
   }catch(e){say("خطا: "+explain(e))}
   $("add").disabled=false;
 };
+
+/* ===== آمار بازدید و کلیک (از همان شمارنده‌ی رایگان سایت) ===== */
+const NS="site-"+(location.hostname||"local").replace(/[^a-z0-9]/gi,"-").toLowerCase();
+const day=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
+async function cnt(k){
+  for(const [u,f] of [[`https://api.counterapi.dev/v1/${NS}/${k}/`,j=>j.count],[`https://abacus.jasoncameron.dev/get/${NS}/${k}`,j=>j.value]]){
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);const r=await fetch(u,{signal:c.signal,cache:"no-store"});clearTimeout(t);if(!r.ok)continue;const v=f(await r.json());if(typeof v==="number")return v}catch(e){}
+  }
+  return null;
+}
+async function stats(){
+  const items=[["کل بازدید","views"],["بازدید امروز","d-"+day],["بازدیدکننده یکتا","unique"],["کلیک تماس","c-call"],["کلیک اینستاگرام","c-ig"],["کلیک کانال تلگرام","c-tgc"],["کلیک تلگرام (پیام)","c-tg"],["کلیک مسیریابی","c-map"]];
+  const v=await Promise.all(items.map(x=>cnt(x[1])));
+  $("stats").innerHTML=items.map((x,i)=>`<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px"><b>${v[i]==null?"—":v[i].toLocaleString("fa-IR")}</b><br><span style="color:var(--mut);font-size:12px">${x[0]}</span></div>`).join("");
+}
+$("stref").onclick=stats;stats();
 if($("tok").value)refresh();
 </script></body></html>

@@ -3,536 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درباره جواهری کورش | طلای پنجه‌باشی ساوه</title>
+<meta name="description" content="آشنایی با جواهری کورش (طلای پنجه‌باشی) در بازار سرپوشیده ساوه؛ خرید و فروش طلای نو و دست‌دوم، سکه و آب‌شده، نشانی، ساعت کاری و راه‌های ارتباط.">
+<link rel="canonical" href="https://koroshpbi.github.io/about/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="color-scheme" content="light dark">
-<title>طلافروشی | طلای نو و دست‌دوم</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fbf6ea;--card:#fffdf7;--ink:#2a2112;--mut:#7a6a49;--gold:#b8892b;--gold2:#e9c56f;--line:#eadfc4;--tick:#2a2112;--tickink:#f4dfa4;--hero1:#fff3cf;--hero2:#f3d98f;--price:#7a5208;--meta:#4f4126;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f;--price:#f4cf6e;--meta:#d6c9a8}}
-:root[data-theme="dark"]{--bg:#0f0d09;--card:#1a1610;--ink:#f3ead5;--mut:#a89a78;--gold:#e0b758;--gold2:#8a6a1f;--line:#2e2718;--tick:#1a1408;--tickink:#f4dfa4;--hero1:#241c0c;--hero2:#3b2d0f;--price:#f4cf6e;--meta:#d6c9a8}
-html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--tick);z-index:10}
-a{color:inherit;text-decoration:none}
-.tick{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--tick);color:var(--tickink);display:flex;gap:10px;overflow-x:auto;padding:8px 12px;align-items:center;white-space:nowrap}
-.tick .chip{background:rgba(255,255,255,.08);border:1px solid rgba(233,197,111,.35);border-radius:999px;padding:2px 12px;font-size:13px}
-.tick b{font-weight:800;margin-inline-start:6px}
-.tick .st{font-size:12px;opacity:.8;margin-inline-start:auto}
-.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));padding:48px 18px 56px;text-align:center;position:relative}
-.hero h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;font-weight:800;background:linear-gradient(90deg,var(--gold),#7a5410,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mut);max-width:560px;margin:0 auto 22px}
-.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;padding:10px 22px;border-radius:12px;margin:4px}
-.b1{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503}
-.b2{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
-.theme{position:absolute;top:12px;inset-inline-start:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;color:var(--ink)}
-main{max-width:1050px;margin:0 auto;padding:0 16px}
-section{padding:36px 0}
-h2{font-size:24px;margin:0 0 14px}
-h2::after{content:"";display:block;width:56px;height:3px;margin-top:6px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:3px}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.tab{padding:8px 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
-.tab.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503;border-color:transparent;font-weight:600}
-.note{font-size:13px;color:var(--mut);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(184,137,43,.18)}
-.pic{position:relative;aspect-ratio:1/1;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle at 30% 20%,var(--hero1),var(--hero2));overflow:hidden;cursor:zoom-in}
-.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.cb{position:relative;z-index:1;background:var(--card);padding:12px 14px 14px}
-.cb h3{margin:0;font-size:16px}
-.meta{color:var(--mut);font-size:13px}
-.price{font-weight:800;color:var(--gold);font-size:18px;margin:6px 0}
-.cb a{display:block;text-align:center;padding:7px;border-radius:10px;border:1.5px solid var(--gold);color:var(--gold);font-size:14px}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.box b{display:block;color:var(--gold);margin-bottom:4px}
-.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:560px;overflow:hidden}
-.msgs{height:280px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:82%;padding:8px 12px;border-radius:14px;font-size:14px;white-space:pre-line}
-.m.bot{background:var(--line);align-self:flex-start;border-end-start-radius:4px}
-.m.me{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1d1503;align-self:flex-end;border-end-end-radius:4px}
-.qs{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
-.qs button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
-.row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.row input{flex:1;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
-.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}.calc select,.calc input{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.res{grid-column:1/-1;font-size:22px;font-weight:800;color:var(--gold)}[hidden]{display:none!important}.del{margin-top:6px;width:100%;border:0;background:#d62828;color:#fff;border-radius:8px;padding:5px;font:inherit;cursor:pointer}.tag{background:#d62828;color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-inline-start:8px;vertical-align:middle}
-.notice{display:block;direction:ltr;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1d1503;font-size:14px;font-weight:600;padding:6px 0;min-height:36px;transition:opacity .4s}
-.notice.off{opacity:0;pointer-events:none}
-.notice span{display:inline-block;padding:0 100%;direction:rtl}
-@keyframes mv{from{transform:translateX(-100%)}to{transform:translateX(0)}}
-@media (prefers-reduced-motion:reduce){.notice{white-space:normal;text-align:center}.notice span{padding:0 12px}}
-:root{color-scheme:light dark}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
-.price,.res,.box b,.cb a{color:var(--price)}.meta{color:var(--meta)}.cb a{position:relative;z-index:2;margin-top:8px}
-.pic .cnt{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;border-radius:999px;padding:0 9px}
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:50;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
-#lbi{max-width:96vw;max-height:86vh;object-fit:contain}
-#lb button{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;width:44px;height:44px;border-radius:50%;cursor:pointer}
-#lbx{top:calc(14px + env(safe-area-inset-top,0px));inset-inline-start:14px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}
-#lbc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:14px}
-.tick .chip.buy{background:rgba(233,197,111,.3);border-color:var(--gold2)}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 0 30px}
-
-/* ===== جدول قیمت زنده / تحلیل / آمار ===== */
-:root{--up:#1f9d55;--dn:#d64545;--bl:#2f7fd8;--neu:#8b93a1}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--up:#3ec97b;--dn:#ff6b6b;--bl:#5aa2f0;--neu:#a0a8b6}}
-:root[data-theme="dark"]{--up:#3ec97b;--dn:#ff6b6b;--bl:#5aa2f0;--neu:#a0a8b6}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-inline-start:10px}
-.live i{width:9px;height:9px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:pl 1.6s infinite}
-.live.old i{background:#e0a030;animation:none}
-@keyframes pl{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.mkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.mkbar input{flex:1;min-width:140px;font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.tw{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
-.tw h3{margin:0;padding:10px 14px;font-size:15px;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--price)}
-.tw .sc{overflow-x:auto}
-table.pt{width:100%;border-collapse:collapse;font-size:14px}
-.pt th{font-weight:600;color:var(--mut);font-size:12px;text-align:start;padding:8px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-.pt td{padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-.pt tr:last-child td{border-bottom:0}
-.pt tbody tr:nth-child(even){background:rgba(184,137,43,.05)}
-.pt td.n{font-weight:600}.pt td.p{font-weight:800;color:var(--price);font-variant-numeric:tabular-nums}
-.pt td.t{color:var(--mut);font-size:12px}
-.chg{font-size:12.5px;font-weight:600;white-space:nowrap}.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}.chg.z{color:var(--mut)}
-@keyframes fu{from{background:rgba(31,157,85,.35)}to{background:transparent}}@keyframes fd{from{background:rgba(214,69,69,.35)}to{background:transparent}}
-.pt td.fu{animation:fu 1.6s ease-out}.pt td.fd{animation:fd 1.6s ease-out}
-.an{display:grid;gap:14px}
-.gwrap{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:14px;align-items:center}
-@media(max-width:640px){.gwrap{grid-template-columns:1fr}}
-.gauge{width:100%;max-width:340px;margin:0 auto;display:block}
-.needle{transform-origin:150px 150px;transition:transform 1.2s cubic-bezier(.2,.9,.2,1)}
-.verd{font-size:28px;font-weight:800;margin:4px 0}
-.verd.buy{color:var(--up)}.verd.sell{color:var(--dn)}.verd.neu{color:var(--neu)}
-.cnts{direction:ltr;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.cnts div{flex:1;min-width:84px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 6px}
-.cnts b{display:block;font-size:22px}.cnts .s b{color:var(--dn)}.cnts .b b{color:var(--up)}.cnts .z b{color:var(--neu)}
-.cnts span{font-size:12px;color:var(--mut)}
-.sg{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent}
-.sg.buy{color:var(--up);background:rgba(31,157,85,.12)}.sg.sell{color:var(--dn);background:rgba(214,69,69,.12)}
-.sg.neu{color:var(--neu);background:rgba(139,147,161,.15)}.sg.sat{color:var(--ink);background:rgba(0,0,0,.08)}
-.an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.an2 .wide{grid-column:1/-1}
-.frs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
-.fr{font:inherit;cursor:pointer;min-width:92px;padding:9px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
-.fr b{font-size:14px}.fr small{font-size:12px;font-weight:700}.fr small.buy{color:var(--up)}.fr small.sell{color:var(--dn)}.fr small.neu,.fr small.sat{color:var(--neu)}
-.fr.on{border-color:var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 4px 14px rgba(184,137,43,.25)}.fr.on b{color:#1d1503}.fr.on small{color:#1d1503}
-.ver{margin-top:6px;font-size:11px;opacity:.55}
-.selwrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-.selwrap label{font-weight:700;color:var(--mut);font-size:14px}
-.selwrap select{font:inherit;min-width:220px;max-width:100%;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2,#e7c46a));color:#1d1503;font-weight:700;cursor:pointer}
-.sum{padding:8px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
-.sum b{color:var(--ink)}
-.vis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
-.vis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;min-width:96px}
-.vis b{display:block;font-size:18px;color:var(--price)}.vis span{font-size:12px}
-.vis .on{border-color:#2e9e5b}.vis .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e9e5b;margin-left:6px;animation:pl 1.6s infinite}
-.vis .off span{color:var(--mut)}@keyframes pl{50%{opacity:.35}}
-</style>
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="جواهری کورش | طلای پنجه‌باشی">
+<meta property="og:title" content="درباره جواهری کورش | طلای پنجه‌باشی ساوه">
+<meta property="og:description" content="آشنایی با جواهری کورش (طلای پنجه‌باشی) در بازار سرپوشیده ساوه؛ خرید و فروش طلای نو و دست‌دوم، سکه و آب‌شده، نشانی، ساعت کاری و راه‌های ارتباط.">
+<meta property="og:url" content="https://koroshpbi.github.io/about/">
+<meta property="og:image" content="https://koroshpbi.github.io/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="درباره جواهری کورش | طلای پنجه‌باشی ساوه">
+<meta name="twitter:description" content="آشنایی با جواهری کورش (طلای پنجه‌باشی) در بازار سرپوشیده ساوه؛ خرید و فروش طلای نو و دست‌دوم، سکه و آب‌شده، نشانی، ساعت کاری و راه‌های ارتباط.">
+<meta name="twitter:image" content="https://koroshpbi.github.io/assets/og-cover.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"خانه","item":"https://koroshpbi.github.io/"},{"@type":"ListItem","position":2,"name":"درباره ما","item":"https://koroshpbi.github.io/about/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"جواهری کورش کجاست؟","acceptedAnswer":{"@type":"Answer","text":"ساوه، بازار سرپوشیده، نبش گذر البرز."}},{"@type":"Question","name":"ساعت کاری جواهری کورش چیست؟","acceptedAnswer":{"@type":"Answer","text":"هر روز، ۹ صبح تا ۹ شب."}},{"@type":"Question","name":"چطور با جواهری کورش تماس بگیرم؟","acceptedAnswer":{"@type":"Answer","text":"با شماره‌ی ۰۹۱۸ ۱۶۱ ۷۹۶۸، پیام در تلگرام @koroshpbi یا پیام در اینستاگرام @panjehbashi_gold."}}]},{"@type":"WebPage","@id":"https://koroshpbi.github.io/about/#page","url":"https://koroshpbi.github.io/about/","name":"درباره جواهری کورش | طلای پنجه‌باشی ساوه","inLanguage":"fa-IR","isPartOf":{"@id":"https://koroshpbi.github.io/#site"},"about":{"@id":"https://koroshpbi.github.io/#store"},"dateModified":"2026-12-06"}]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap"></noscript>
+<link rel="stylesheet" href="/assets/theme.css">
 </head>
 <body>
-<div class="tick" id="tick"></div>
-<a class="notice off" id="notice" target="_blank" rel="noopener"><span id="noticeT"></span></a>
+<header class="phead"><div class="topbar">
+  <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e8ae"/><stop offset=".45" stop-color="#d9b04f"/><stop offset="1" stop-color="#9a6d1c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#14110b"/><path d="M19 25 26 15h12l7 10-13 25z" fill="url(#lgt)"/><path d="M19 25h26M26 15l6 10 6-10M32 25v25" stroke="#14110b" stroke-width="1.6" fill="none" opacity=".55"/></svg><span>جواهری کورش<small>طلای پنجه‌باشی · ساوه</small></span></a>
+  <nav class="menu" aria-label="منوی اصلی"><a href="/">خانه</a><a href="/gold-price/">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/" aria-current="page">درباره ما</a></nav>
+  <button class="theme" id="theme" data-site-theme aria-label="تغییر تم روشن و تاریک">🌓</button>
+</div><div class="in"><div class="crumbs"><a href="/">خانه</a> › درباره ما</div>
+<h1>درباره جواهری کورش | طلای پنجه‌باشی</h1><p>فروشگاه طلا و جواهر در بازار سرپوشیده ساوه؛ خرید و فروش طلای نو و دست‌دوم، سکه و آب‌شده با قیمت شفاف.</p></div></header>
+<main class="page prose">
 
-<header class="hero">
-  <button class="theme" id="theme" aria-label="تغییر تم">🌓</button>
-  <h1 id="shopName"></h1>
-  <p>خرید و فروش طلای نو و دست‌دوم با قیمت روز و شفاف. قیمت‌ها زنده و هر چند دقیقه به‌روز می‌شوند.</p>
-  <a class="btn b1" id="callBtn" href="#">تماس بگیرید</a>
-  <a class="btn b2" id="tgBtn" href="#" target="_blank" rel="noopener">کانال تلگرام</a>
-</header>
+<h2>ما چه کار می‌کنیم</h2>
+<p>جواهری کورش با نام تجاری «طلای پنجه‌باشی» در شهر ساوه فعالیت می‌کند. در این فروشگاه می‌توانید:</p>
+<ul>
+<li><a href="/new-gold/">طلای نو</a> بخرید: انگشتر، دستبند، نیم‌ست، گوشواره، زنجیر، پلاک و النگو</li>
+<li><a href="/used-gold/">طلای دست‌دوم</a> خود را بر اساس وزن، عیار و قیمت روز ارزیابی و بفروشید</li>
+<li><a href="/coins/">سکه</a> (امامی، بهار آزادی، نیم، ربع و گرمی) و <a href="/abshodeh/">طلای آب‌شده</a> تهیه کنید</li>
+</ul>
+<h2>شفافیت قیمت</h2>
+<p>قیمت‌های روز طلا، سکه و ارز در <a href="/gold-price/">صفحه‌ی قیمت روز</a> همین سایت به‌صورت لحظه‌ای نمایش داده می‌شود و کانال تلگرام ما هر ساعت قیمت‌ها را منتشر می‌کند. با <a href="/gold-calculator/">ماشین‌حساب قیمت طلا</a> می‌توانید پیش از مراجعه، قیمت تقریبی کار موردنظر را ببینید. قیمت نهایی همیشه در خود فروشگاه و بر اساس وزن و عیار دقیق قطعه تأیید می‌شود.</p>
+<h2>نشانی و ساعت کاری</h2>
+<div class="spec"><table>
+<tr><th>نشانی</th><td>ساوه، بازار سرپوشیده، نبش گذر البرز</td></tr>
+<tr><th>ساعت کاری</th><td>هر روز، ۹ صبح تا ۹ شب</td></tr>
+<tr><th>تلفن</th><td><a href="tel:+989181617968" data-track="call" dir="ltr" style="unicode-bidi:isolate">۰۹۱۸ ۱۶۱ ۷۹۶۸</a></td></tr>
+<tr><th>نقشه</th><td><a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener" data-track="map">مسیریابی تا فروشگاه</a></td></tr>
+</table></div>
+<h2>راه‌های ارتباط</h2>
+<p>برای پرسش درباره‌ی قیمت یا مدل‌ها می‌توانید تماس بگیرید، در تلگرام به <a href="https://t.me/koroshpbi" target="_blank" rel="noopener" data-track="tg">@koroshpbi</a> پیام بدهید، قیمت‌های ساعتی را از <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc">کانال @kouroshjewelery</a> دنبال کنید و نمونه‌کارها را در <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig">اینستاگرام @panjehbashi_gold</a> ببینید.</p>
 
-<main>
-  <section id="market">
-    <h2>قیمت لحظه‌ای بازار <span class="live" id="mkLive"><i></i><span id="mkAge">…</span></span></h2>
-    <div class="mkbar"><div class="tabs" id="mkTabs" style="margin:0"></div><input id="mkQ" type="search" placeholder="جستجو در قیمت‌ها…"></div>
-    <div id="mkBox"><p class="note">در حال دریافت قیمت‌ها…</p></div>
-  </section>
-  <section id="shop">
-    <h2>محصولات</h2>
-    <div class="tabs">
-      <button class="tab on" data-t="new">طلای نو</button>
-      <button class="tab" data-t="used">طلای دست‌دوم</button>
-      <button class="tab" data-t="coin">سکه و آبشده</button>
-    </div>
-    <p class="note" id="note"></p>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <section id="analysis">
-    <h2>تحلیل تکنیکال</h2>
-    <div class="selwrap"><label for="anSel">انتخاب نماد</label><select id="anSel" aria-label="انتخاب نماد برای تحلیل"></select><span class="meta" id="anCnt"></span></div>
-    <div class="frs" id="anFr"></div>
-    <div class="an" id="anBox"><p class="note">در حال دریافت تحلیل…</p></div>
-    <p class="note" id="anNote"></p>
-  </section>
-
-  <section id="calc">
-    <h2>محاسبه قیمت کار</h2>
-    <div class="box calc">
-      <label>مدل کار<select id="cCat"></select></label>
-      <label>وضعیت<select id="cCond"><option value="new">نو</option><option value="used">دست‌دوم</option></select></label>
-      <label>وزن (گرم)<input id="cW" type="number" min="0" step="0.01" inputmode="decimal" value="5"></label>
-      <label>عیار<input id="cK" type="number" min="1" max="1000" step="0.1" inputmode="decimal" value="750" list="kl"><datalist id="kl"><option value="750"><option value="740"><option value="735"><option value="730"><option value="705"><option value="700"><option value="600"></datalist></label>
-      <div class="res"><span id="cRes"></span><span class="tag" id="cTag" hidden>بدون اجرت</span><div class="meta" id="cDet"></div></div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <h2>ارتباط و آدرس</h2>
-    <div class="info">
-      <div class="box"><b>📞 تلفن</b><a id="phone" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="#"></a></div>
-      <div class="box"><b>✈️ تلگرام</b><a id="tg" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="#" target="_blank" rel="noopener"></a></div>
-      <div class="box"><b>📍 آدرس مغازه</b><span id="addr"></span><br><a class="btn b2" id="map" href="#" target="_blank" rel="noopener">مسیریابی</a></div>
-      <div class="box"><b>🕒 ساعت کاری</b><span id="hours"></span></div>
-    </div>
-  </section>
-
-  <section id="chatSec">
-    <h2>گفتگو با ما</h2>
-    <div class="chat">
-      <div class="msgs" id="msgs"></div>
-      <div class="qs" id="qs"></div>
-      <div class="row"><input id="inp" placeholder="پیام خود را بنویسید…"><button class="btn b1" id="send" style="margin:0">ارسال</button></div>
-    </div>
-  </section>
+<h2>پرسش‌های پرتکرار</h2><div class="faq"><details><summary>جواهری کورش کجاست؟</summary><p>ساوه، بازار سرپوشیده، نبش گذر البرز.</p></details><details><summary>ساعت کاری جواهری کورش چیست؟</summary><p>هر روز، ۹ صبح تا ۹ شب.</p></details><details><summary>چطور با جواهری کورش تماس بگیرم؟</summary><p>با شماره‌ی ۰۹۱۸ ۱۶۱ ۷۹۶۸، پیام در تلگرام @koroshpbi یا پیام در اینستاگرام @panjehbashi_gold.</p></details></div>
+<div class="cta-band"><h2>برای قیمت دقیق و دیدن مدل‌ها با ما در ارتباط باشید</h2><p>در ساوه، بازار سرپوشیده، نبش گذر البرز؛ هر روز ۹ صبح تا ۹ شب.</p>
+<div class="cta"><a class="btn b1" href="tel:+989181617968" data-track="call">📞 تماس بگیرید</a>
+<a class="btn b3" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig">📷 اینستاگرام</a>
+<a class="btn b4" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc">✈️ کانال قیمت روز</a></div></div>
 </main>
-<div id="lb" hidden><button id="lbx" aria-label="بستن">✕</button><button id="lbp" aria-label="قبلی">‹</button><img id="lbi" alt=""><button id="lbn" aria-label="بعدی">›</button><div id="lbc"></div></div>
-<div class="vis" id="vis" hidden></div>
-<footer>قیمت‌ها اطلاع‌رسانی‌اند و برای خرید نهایی با فروشگاه هماهنگ کنید.<div class="ver" id="ver">نسخه‌ی سایت: v5</div></footer>
+<footer class="footer-x">
+<div class="foot">
+  <div><h4>جواهری کورش | طلای پنجه‌باشی</h4>
+    <div>📍 ساوه، بازار سرپوشیده، نبش گذر البرز</div><div>🕒 هر روز، ۹ صبح تا ۹ شب</div>
+    <a href="tel:+989181617968" data-track="call" dir="ltr" style="display:inline-block;unicode-bidi:isolate">۰۹۱۸ ۱۶۱ ۷۹۶۸</a>
+    <a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener" data-track="map">مسیریابی روی نقشه</a></div>
+  <div><h4>صفحه‌ها</h4><a href="/gold-price/">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/">درباره ما</a></div>
+  <div><h4>ما را دنبال کنید</h4>
+    <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">اینستاگرام: @panjehbashi_gold</a>
+    <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">کانال قیمت روز تلگرام: @kouroshjewelery</a>
+    <a href="https://t.me/koroshpbi" target="_blank" rel="noopener me" data-track="tg">پیام در تلگرام: @koroshpbi</a></div>
+</div>
+<div class="copy">قیمت‌ها و تحلیل‌های این سایت اطلاع‌رسانی‌اند و توصیه‌ی مالی نیستند؛ برای قیمت نهایی با فروشگاه هماهنگ کنید.</div>
+</footer>
+<div class="dock" aria-label="دسترسی سریع">
+  <a class="c1" href="tel:+989181617968" data-track="call"><span>📞</span>تماس</a>
+  <a class="c2" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig"><span>📷</span>اینستاگرام</a>
+  <a class="c3" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc"><span>✈️</span>کانال قیمت</a>
+</div>
 
-<script>
-/* ===== تنظیمات: این بخش را با اطلاعات خودتان عوض کنید ===== */
-const C={
-  shop:"جواهری کورش (طلای پنجه باشی)",
-  buyCut:150000,
-  notice:"✨ توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi 🌟",
-  phone:"+989181617968", phoneShow:"۰۹۱۸ ۱۶۱ ۷۹۶۸",
-  tg:"koroshpbi", wa:"",
-  address:"ساوه، بازار سرپوشیده، نبش گذر البرز",
-  mapUrl:"https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it",
-  hours:"هر روز، ۹ صبح تا ۹ شب",
-  /* (قدیمی، استفاده نمی‌شود) فرمول موقت: نو = وزن × قیمت گرم × (۱+اجرت٪) × (۱+سود٪) ، دست‌دوم = وزن × قیمت گرم × (۱−کسر٪) */
-  /* فرمول: قیمت = طلای خام × وزن × (۱ + پایه٪ + اجرت٪) ؛ اجرت فقط برای طلای نو است */
-  f:{base:7},
-  cats:[
-    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"earring",n:"گوشواره",extra:11,e:"💎"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
-    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,karat:true,e:"🥇"},
-    {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
-  ],
-  samples:[ /* نمونه‌های اولیه؛ استفاده نمی‌شود */
-    {n:"انگشتر ساده",c:"ring",t:"new",w:4.5},
-    {n:"دستبند زنجیری",c:"bracelet",t:"new",w:8},
-    {n:"نیم‌ست طرح قلب",c:"halfset",t:"new",w:14},
-    {n:"النگوی ساده",c:"bangle",t:"new",w:15},
-    {n:"انگشتر مردانه",c:"ring",t:"used",w:5.2},
-    {n:"دستبند ایتالیایی",c:"bracelet",t:"used",w:7},
-    {n:"نیم‌ست کلاسیک",c:"halfset",t:"used",w:12},
-    {n:"النگوی ساده",c:"bangle",t:"used",w:16}
-  ]
-};
-/* قیمت‌های نمونه؛ اگر کنار این صفحه فایل prices.json باشد هر ساعت از آن خوانده می‌شود */
-let P={usd:{t:298700},g18:{t:26560300},abshodeh:{t:114645000},sekkeh:{t:268950000},bahar:{t:260460000},nim:{t:130000000},rob:{t:66000000},gerami:{t:38000000}};
-let live=false,tab="new";
-const TK=[["usd","دلار"],["herat","دلار هرات"],["usdt","تتر"],["aed","درهم"],["ounce","اونس"],["g18","طلای ۱۸ (گرم)"],["abshodeh","آبشده"],["sekkeh","سکه امامی"],["bahar","بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","گرمی"]];
-const $=id=>document.getElementById(id);
-const fmt=n=>Math.round(n).toLocaleString("fa-IR");
-const fmtD=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:1});
-const fmtW=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:3});
-
-function catOf(c){return C.cats.find(x=>x.id===c)||C.cats[0]}
-function isSpecial(c){const k=catOf(c);return k.key!=null||k.fixed!=null}
-function calc(c,t,w,kr){
-  const k=catOf(c);
-  if(k.key){const p=P[k.key]?P[k.key].t:NaN;return{pct:0,raw:p,price:p}}
-  const w18=k.karat?w*(kr>0?kr:750)/750:w;
-  const raw=P.g18.t*w18,pct=k.fixed!=null?k.fixed:C.f.base+(t==="new"?k.extra:0);
-  return{pct:pct,raw:raw,price:Math.round(raw*(1+pct/100)/1000)*1000};
-}
-function priceOf(it){return calc(it.c,it.t,it.w,it.k).price}
-function buyChip(){return P.g18?'<span class="chip buy">خرید ما از شما (گرم ۱۸): <b>'+fmt(P.g18.t-C.buyCut)+'</b></span>':""}
-function renderTick(){
-  $("tick").innerHTML=buyChip()+TK.map(([k,l])=>P[k]?`<span class="chip">${l}<b>${k==="ounce"?fmtD(P[k].t)+" $":fmt(P[k].t)}</b></span>`:"").join("")+`<span class="st">${live?"🟢 "+(P.usd&&P.usd.time||"زنده"):"⚪ قیمت نمونه"}</span>`;
-}
-function renderGrid(){
-  if(window.runCalc)runCalc();
-
-  $("grid").innerHTML=(works.filter(inTab).length?"":'<p class="note">هنوز نمونه‌کاری ثبت نشده است.</p>')+works.filter(inTab).map(i=>`<div class="card">${picHtml(i)}<div class="cb"><h3>${esc(i.n)}</h3>${metaHtml(i)}${priceHtml(i)}</div></div>`).join("");
-}
-async function load(){
-  try{
-    const r=await fetch("prices.json?_="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw 0;
-    const j=await r.json();
-    const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time,stale:!!j[k].stale}}
-    if(N.g18){P=N;live=true}
-  }catch(e){}
-  renderTick();renderGrid();
-}
-
-/* ===== پر کردن اطلاعات ===== */
-$("shopName").textContent=C.shop;
-document.title=C.shop+" | طلای نو و دست‌دوم";
-$("callBtn").href="tel:"+C.phone;
-$("tgBtn").href=$("tg").href="https://t.me/"+C.tg;
-$("tg").textContent="@"+C.tg;
-$("phone").href="tel:"+C.phone;$("phone").textContent=C.phoneShow;
-$("addr").textContent=C.address;
-$("map").href=C.mapUrl;
-$("hours").textContent=C.hours;
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  tab=b.dataset.t;
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
-  renderGrid();
-});
-$("theme").onclick=()=>{
-  const d=document.documentElement,dark=matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur=d.dataset.theme||(dark?"dark":"light");
-  d.dataset.theme=cur==="dark"?"light":"dark";
-};
-
-/* ===== ماشین‌حساب ===== */
-function runCalc(){
-  const c=$("cCat").value,k=catOf(c),sp=isSpecial(c);
-  $("cCond").parentElement.hidden=sp;
-  $("cW").parentElement.hidden=!!k.key;
-  $("cK").parentElement.hidden=!k.karat;
-  const t=$("cCond").value,w=parseFloat($("cW").value)||0,kr=parseFloat($("cK").value)||750,r=calc(c,t,w,kr);
-  const ok=k.key?isFinite(r.price):w>0;
-  $("cRes").textContent=ok?fmt(r.price)+" تومان":"وزن را وارد کنید";
-  $("cTag").hidden=!(t==="used"&&!sp);
-  $("cDet").textContent="";
-}
-$("cCat").innerHTML=C.cats.map(x=>`<option value="${x.id}">${x.n}</option>`).join("");
-["cCat","cCond","cW","cK"].forEach(id=>{$(id).oninput=runCalc;$(id).onchange=runCalc});
-
-/* ===== چت ===== */
-const msgs=$("msgs");
-function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
-function reply(q){
-  if(/قیمت|نرخ|چند/.test(q))return [["g18","طلای ۱۸ عیار هر گرم"],["sekkeh","سکه امامی"],["usd","دلار"]].filter(([k])=>P[k]).map(([k,l])=>l+": "+fmt(P[k].t)+" تومان").join("\n")||"قیمت‌ها هنوز بارگذاری نشده‌اند؛ چند لحظه بعد دوباره بپرسید.";
-  if(/آدرس|کجا|مسیر/.test(q))return "آدرس ما: "+C.address;
-  if(/ساعت|باز|کی/.test(q))return "ساعت کاری: "+C.hours;
-  return null;
-}
-function ask(q){
-  if(!q.trim())return;
-  add(q,"me");
-  const r=reply(q);
-  if(r){add(r,"bot");return}
-  const b=add("پیام شما را در تلگرام برای ما بفرستید تا همکارانمان سریع پاسخ دهند. متن شما کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید.","bot");
-  try{navigator.clipboard.writeText(q)}catch(e){}
-  const a=document.createElement("a");a.className="btn b1";a.target="_blank";a.rel="noopener";a.textContent="باز کردن تلگرام";a.href="https://t.me/"+C.tg;b.appendChild(document.createElement("br"));b.appendChild(a);
-  if(C.wa){const w=document.createElement("a");w.className="btn b2";w.target="_blank";w.rel="noopener";w.textContent="واتس‌اپ";w.href="https://wa.me/"+C.wa+"?text="+encodeURIComponent(q);b.appendChild(w)}
-  msgs.scrollTop=msgs.scrollHeight;
-}
-add("سلام 👋 به "+C.shop+" خوش آمدید. چطور کمک کنم؟","bot");
-$("qs").innerHTML=["قیمت امروز","آدرس مغازه","ساعت کاری"].map(q=>`<button>${q}</button>`).join("");
-$("qs").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));
-$("send").onclick=()=>{ask($("inp").value);$("inp").value=""};
-$("inp").onkeydown=e=>{if(e.key==="Enter"){ask($("inp").value);$("inp").value=""}};
-
-/* ===== نمونه‌کارها (از works.json) ===== */
-let works=[];
-function imgsOf(i){return i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[])}
-function picHtml(i){
-  const im=imgsOf(i);
-  if(!im.length)return '<div class="pic">'+catOf(i.c).e+'</div>';
-  return '<div class="pic" data-id="'+esc(i.id)+'"><img src="'+esc((i.thumbs&&i.thumbs[0])||im[0])+'" alt="'+esc(i.n)+'" loading="lazy" decoding="async">'+(im.length>1?'<span class="cnt">'+fmt(im.length)+' عکس</span>':"")+'</div>';
-}
-let lbList=[],lbK=0;
-function lbShow(){$("lbi").src=lbList[lbK];$("lbc").textContent=lbList.length>1?fmt(lbK+1)+" / "+fmt(lbList.length):"";$("lbp").hidden=$("lbn").hidden=lbList.length<2}
-function lbMove(d){if(lbList.length>1){lbK=(lbK+d+lbList.length)%lbList.length;lbShow()}}
-function openLB(id){const w=works.find(x=>x.id===id);if(!w)return;lbList=imgsOf(w);if(!lbList.length)return;lbK=0;lbShow();$("lb").hidden=false}
-function inTab(i){const s=isSpecial(i.c);return tab==="coin"?s:(!s&&i.t===tab)}
-function metaHtml(i){
-  const k=catOf(i.c),s=isSpecial(i.c);
-  return '<div class="meta">'+k.n+(i.w>0?" · "+fmtW(i.w)+" گرم":"")+(k.karat?" · عیار "+fmt(i.k||750):"")+(!s&&i.t==="used"?' <span class="tag">بدون اجرت</span>':"")+'</div>';
-}
-function priceHtml(i){
-  if(i.sold)return '<div class="price"><span class="tag" style="margin:0">فروخته شد</span></div>';
-  const p=priceOf(i);
-  return '<div class="price">'+(isFinite(p)&&p>0?fmt(p)+" تومان":"—")+'</div><a class="ord" data-id="'+esc(i.id)+'" href="https://t.me/'+C.tg+'" target="_blank" rel="noopener">سفارش در تلگرام</a>';
-}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function orderCopy(it){
-  const k=catOf(it.c),sp=isSpecial(it.c);
-  const txt="سلام 👋 این کار را می‌خواهم:\n"+it.n+" ("+k.n+(sp?"":(it.t==="used"?" دست‌دوم":" نو"))+")"+(it.w>0?"\nوزن: "+fmtW(it.w)+" گرم":"")+(k.karat?"\nعیار: "+fmt(it.k||750):"")+"\nقیمت امروز: "+fmt(priceOf(it))+" تومان";
-  try{navigator.clipboard.writeText(txt)}catch(e){}
-  let t=$("toast");
-  if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin:auto;max-width:420px;background:var(--tick);color:var(--tickink);padding:10px 14px;border-radius:12px;text-align:center;z-index:20;font-size:14px";document.body.appendChild(t)}
-  t.textContent="متن سفارش کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید ✅";
-  t.hidden=false;setTimeout(()=>{t.hidden=true},6000);
-}
-$("grid").onclick=e=>{const p=e.target.closest(".pic[data-id]");if(p){openLB(p.dataset.id);return}const o=e.target.closest(".ord");if(!o)return;const it=works.find(x=>x.id===o.dataset.id);if(it)orderCopy(it)};
-async function loadWorks(){try{const r=await fetch("works.json?_="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))works=j}}catch(e){}renderGrid()}
-/* ===== نمایش بزرگ عکس ===== */
-$("lbx").onclick=()=>{$("lb").hidden=true};
-$("lbp").onclick=e=>{e.stopPropagation();lbMove(-1)};
-$("lbn").onclick=e=>{e.stopPropagation();lbMove(1)};
-$("lb").onclick=e=>{if(e.target===$("lb"))$("lb").hidden=true};
-document.addEventListener("keydown",e=>{if($("lb").hidden)return;if(e.key==="Escape")$("lb").hidden=true;if(e.key==="ArrowLeft")lbMove(1);if(e.key==="ArrowRight")lbMove(-1)});
-let sx=0;
-$("lb").addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX},{passive:true});
-$("lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)lbMove(d<0?1:-1)},{passive:true});
-/* ===== اطلاعیه متحرک ===== */
-(function(){
-  const n=$("notice"),s=$("noticeT");
-  s.textContent=C.notice;n.href="https://t.me/"+C.tg;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){n.classList.remove("off");return}
-  const D=Math.max(14,Math.round(C.notice.length/7));
-  function run(){
-    n.classList.remove("off");
-    s.style.animation="none";void s.offsetWidth;
-    s.style.animation="mv "+D+"s linear 1";
-    s.onanimationend=()=>{n.classList.add("off");setTimeout(run,8000)};
-  }
-  setTimeout(run,1500);
-})();
-renderTick();renderGrid();load();loadWorks();setInterval(()=>{if(!document.hidden)load()},10000);setInterval(loadWorks,3600000);
-/* ===== جدول قیمت زنده ===== */
-const FEED=C.feed||"";
-let MK=null,mkSec=-1,mkQ="",prevMk={};
-const fnum=v=>(v==null||isNaN(v))?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:Math.abs(v)>=1000?0:2});
-const chgHtml=c=>(c==null||c===0)?'<span class="chg z">۰</span>':`<span class="chg ${c>0?"up":"dn"}">${c>0?"▲":"▼"} ${fnum(Math.abs(c))}</span>`;
-function renderMarket(){
-  if(!MK)return;
-  const S=MK.sections;
-  if(mkSec<0){mkSec=Math.max(0,S.findIndex(x=>/سکه|طلا/.test(x.title)))}
-  $("mkTabs").innerHTML=S.map((x,i)=>`<button class="tab${i===mkSec?" on":""}" data-i="${i}">${esc(x.title.replace(/^نرخ فروش\s*/,""))}</button>`).join("");
-  const q=mkQ.trim(),cur={};
-  let h="";
-  const secs=q?S.map((x,i)=>i):[mkSec];
-  for(const si of secs){
-    for(const t of S[si].tables){
-      const rows=t.items.filter(it=>!q||it.name.includes(q));
-      if(!rows.length)continue;
-      const unit=t.unit==="rial"?"ریال":"تومان";
-      h+=`<div class="tw"><h3>${esc(t.title)}${q?" · "+esc(S[si].title.replace(/^نرخ فروش\s*/,"")):""}</h3><div class="sc"><table class="pt"><thead><tr><th>عنوان</th><th>قیمت (${unit})</th><th>تغییر</th><th>زمان</th></tr></thead><tbody>`+
-        rows.map(it=>{
-          const k=si+"|"+t.title+"|"+it.name,pv=prevMk[k];cur[k]=it.price;
-          const cls=pv!=null&&pv!==it.price?(it.price>pv?" fu":" fd"):"";
-          return `<tr><td class="n">${esc(it.name)}</td><td class="p${cls}">${/اونس/.test(it.name)?fmtD(it.price)+" $":fnum(it.price)}</td><td>${chgHtml(it.change)}</td><td class="t">${esc(it.time)}</td></tr>`}).join("")+
-        `</tbody></table></div></div>`;
-    }
-  }
-  Object.assign(prevMk,cur);
-  $("mkBox").innerHTML=h||'<p class="note">موردی پیدا نشد.</p>';
-}
-$("mkTabs").onclick=e=>{const b=e.target.closest("[data-i]");if(b){mkSec=+b.dataset.i;mkQ="";$("mkQ").value="";renderMarket()}};
-$("mkQ").oninput=e=>{mkQ=e.target.value;renderMarket()};
-async function loadMarket(){
-  try{
-    const r=await fetch(FEED+"market.json?_="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw 0;
-    MK=await r.json();renderMarket();ageTick();
-  }catch(e){if(!MK)$("mkBox").innerHTML='<p class="note">جدول قیمت‌ها هنوز آماده نیست.</p>'}
-}
-function ageTick(){
-  if(!MK||!MK.fetched_at)return;
-  const s=Math.max(0,Math.round(Date.now()/1000-MK.fetched_at));
-  const t=s<60?"همین الان":s<3600?fmt(Math.round(s/60))+" دقیقه پیش":fmt(Math.round(s/3600))+" ساعت پیش";
-  $("mkAge").textContent="به‌روزرسانی: "+t;
-  $("mkLive").classList.toggle("old",s>900);
-}
-setInterval(ageTick,15000);
-
-/* ===== تحلیل تکنیکال + گیج ===== */
-let AN=null,anId=null,anFr=null;
-const FRL={weekly:"هفتگی",daily:"روزانه",h5:"۵ ساعته",h1:"۱ ساعته",default:"پیش‌فرض"};
-const sgCls=t=>/اشباع/.test(t||"")?"sat":/خرید/.test(t||"")?"buy":/فروش/.test(t||"")?"sell":"neu";
-const sg=t=>t?`<span class="sg ${sgCls(t)}">${esc(t)}</span>`:"";
-function gauge(o){
-  const cen={"توصیه فروش":-.8,"موقعیت فروش":-.4,"خنثی":0,"موقعیت خرید":.4,"توصیه خرید":.8};
-  const tot=(o.buy||0)+(o.sell||0)+(o.neutral||0),cs=tot?((o.buy||0)-(o.sell||0))/tot:0;
-  let s=o.verdict in cen?cen[o.verdict]+Math.max(-.15,Math.min(.15,cs*.15)):cs;
-  s=Math.max(-1,Math.min(1,s));
-  const P=(a,r)=>[150+r*Math.cos(Math.PI-a),150-r*Math.sin(Math.PI-a)];
-  const col=["#d64545","#ec9a95","#c3c9d3","#8fd2ac","#2e9e5b"];
-  let arcs="";
-  for(let i=0;i<5;i++){
-    const a0=Math.PI*i/5,a1=Math.PI*(i+1)/5-.015,[x0,y0]=P(a0,120),[x1,y1]=P(a1,120),[x2,y2]=P(a1,86),[x3,y3]=P(a0,86);
-    arcs+=`<path d="M${x0} ${y0}A120 120 0 0 1 ${x1} ${y1}L${x2} ${y2}A86 86 0 0 0 ${x3} ${y3}Z" fill="${col[i]}"/>`;
-  }
-  const lb=[["توصیه فروش",22,172],["موقعیت فروش",36,56],["خنثی",150,16],["موقعیت خرید",264,56],["توصیه خرید",278,172]];
-  const txt=lb.map(([t,x,y])=>`<text x="${x}" y="${y}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".75">${t}</text>`).join("");
-  return `<svg class="gauge" viewBox="-20 0 340 190" role="img" aria-label="${esc(o.verdict||"")}">${arcs}${txt}
-  <g class="needle" style="transform:rotate(${(s*90).toFixed(1)}deg)"><path d="M146 150L150 58L154 150Z" fill="currentColor"/></g><circle cx="150" cy="150" r="9" fill="currentColor"/></svg>`;
-}
-function anTable(title,head,rows,sum){
-  return `<div class="tw${head.length>4?" wide":""}"><h3>${title}</h3><div class="sc"><table class="pt"><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>${sum||""}</div>`;
-}
-const sumLine=s=>s&&(s.result||s.buy!=null)?`<div class="sum">نتیجه: <b>${esc(s.result||"—")}</b> — خرید ${fmt(s.buy||0)} · فروش ${fmt(s.sell||0)} · خنثی ${fmt(s.neutral||0)}</div>`:"";
-const nv=v=>v==null?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
-function renderAn(){
-  if(!AN||!AN.list||!AN.list.length)return;
-  const L=AN.list,a=L.find(x=>x.id===anId)||L[0];
-  anId=a.id;
-  const FR=a.frames||{},ids=["weekly","daily","h5","h1","default"].filter(k=>FR[k]);
-  const fid=ids.includes(anFr)?anFr:(ids.includes(a.primary)?a.primary:ids[0]);anFr=fid;
-  const f=ids.length?FR[fid]:a,o=f.overall||{};
-  $("anFr").innerHTML=ids.length>1?ids.map(k=>{const v=(FR[k].overall||{}).verdict;return `<button class="fr${k===fid?" on":""}" data-f="${k}"><b>${FRL[k]}</b><small class="${sgCls(v)}">${esc(v||"—")}</small></button>`}).join(""):"";
-  const sel=$("anSel"),opts=L.map(x=>`<option value="${esc(x.id)}">${esc(x.label||x.id)}</option>`).join("");
-  if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts}
-  sel.value=anId;$("anCnt").textContent=fmt(L.length)+" نماد";
-  const vc=sgCls(o.verdict);
-  let h=`<div class="box gwrap"><div>${gauge(o)}</div><div>
-    <div class="meta">نشانگر خرید یا فروش ${esc(a.name||a.label||"")} بر اساس اندیکاتورهای تکنیکال</div>
-    <div class="verd ${vc}">${esc(o.verdict||"—")}</div>
-    <div class="cnts"><div class="s"><b>${fmt(o.sell||0)}</b><span>موقعیت فروش</span></div><div class="z"><b>${fmt(o.neutral||0)}</b><span>خنثی</span></div><div class="b"><b>${fmt(o.buy||0)}</b><span>موقعیت خرید</span></div></div>
-    ${f.stamp?`<div class="meta" style="margin-top:8px">آخرین تحلیل: ${esc(f.stamp)}</div>`:""}</div></div><div class="an2">`;
-  if((f.ma||[]).length)h+=anTable("میانگین متحرک",["دوره","ساده","نمایی"],f.ma.map(r=>`<tr><td class="n">${esc(r.period)}</td><td>${r.simple?nv(r.simple.value)+"<br>"+sg(r.simple.signal):"—"}</td><td>${r.exp?nv(r.exp.value)+"<br>"+sg(r.exp.signal):"—"}</td></tr>`).join(""),sumLine(a.ma_summary));
-  if((f.indicators||[]).length)h+=anTable("اندیکاتورهای تحلیل تکنیکال",["نام","مقدار","توصیه"],f.indicators.map(r=>`<tr><td class="n" dir="ltr" style="text-align:right">${esc(r.name)}</td><td>${nv(r.value)}</td><td>${sg(r.signal)}</td></tr>`).join(""),sumLine(a.ind_summary));
-  if((f.pivots||[]).length)h+=anTable("نقاط محوری",["نام","حمایت ۲","حمایت ۱","محوری","مقاومت ۱","مقاومت ۲"],f.pivots.map(r=>`<tr><td class="n">${esc(r.name)}</td><td>${nv(r.s2)}</td><td>${nv(r.s1)}</td><td><b>${nv(r.p)}</b></td><td>${nv(r.r1)}</td><td>${nv(r.r2)}</td></tr>`).join(""));
-  $("anBox").innerHTML=h+"</div>";
-  $("anNote").textContent="این تحلیل صرفاً اطلاع‌رسانی است و توصیه‌ی خرید یا فروش نیست.";
-}
-$("anSel").onchange=e=>{anId=e.target.value;renderAn()};
-$("anFr").onclick=e=>{const b=e.target.closest("[data-f]");if(b){anFr=b.dataset.f;renderAn()}};
-async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn();$("ver").textContent="نسخه‌ی سایت: v5 · داده‌ی تحلیل: "+(AN.version||"قدیمی")+" · "+(AN.updated||"")}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
-
-/* ===== آمار بازدید و تعداد آنلاین =====
-   شمارنده‌ی رایگان بدون سرور: اول counterapi.dev، اگر جواب نداد abacus. «آنلاین» تقریبی است: هر بازدیدکننده‌ی فعال
-   در هر بازه‌ی ۵ دقیقه یک بار خودش را می‌شمارد و عدد همان بازه نمایش داده می‌شود. */
-(async function(){
-  const NS="site-"+(location.hostname||"local").replace(/[^a-z0-9]/gi,"-").toLowerCase();
-  const day=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
-  const PROV=[
-    {n:"c",url:(k,u)=>`https://api.counterapi.dev/v1/${NS}/${k}/${u?"up":""}`,val:j=>j&&j.count},
-    {n:"a",url:(k,u)=>`https://abacus.jasoncameron.dev/${u?"hit":"get"}/${NS}/${k}`,val:j=>j&&j.value}];
-  let prov=null;
-  const ask=async url=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
-    try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
-  const call=async(k,up)=>{for(const p of (prov?[prov]:PROV)){try{const v=p.val(await ask(p.url(k,up)));if(typeof v==="number"){prov=p;return v}}catch(e){}}return null};
-  const once=(store,k)=>{try{if(store.getItem(k))return false;store.setItem(k,"1");return true}catch(e){return true}};
-  const S={views:null,today:null,uniq:null,online:null};
-  const draw=()=>{
-    const box=[["کل بازدید",S.views],["بازدید امروز",S.today],["بازدیدکننده یکتا",S.uniq]].filter(x=>x[1]!=null);
-    let h=box.map(([l,n])=>`<div><b>${fmt(n)}</b><span>${l}</span></div>`).join("");
-    if(S.online!=null)h=`<div class="on"><b><i class="dot"></i>${fmt(Math.max(1,S.online))}</b><span>آنلاین (۵ دقیقه‌ی اخیر)</span></div>`+h;
-    if(!h)h='<div class="off"><span>آمار بازدید فعلاً در دسترس نیست</span></div>';
-    $("vis").innerHTML=h;$("vis").hidden=false;
-  };
-  S.views=await call("views",once(sessionStorage,"v1"));
-  S.today=await call("d-"+day,once(sessionStorage,"d-"+day));
-  S.uniq=await call("unique",once(localStorage,"u1"));
-  draw();
-  if(!prov)return;                                   // هیچ سرویسی جواب نداد؛ «آنلاین» هم معنی ندارد
-  const BK=300000;let lastB=null;
-  async function beat(){
-    if(document.hidden)return;
-    const b=Math.floor(Date.now()/BK);let cur=null;
-    if(b!==lastB){lastB=b;cur=await call("o"+b,true)}  // من در این بازه آنلاین هستم
-    else cur=await call("o"+b,false);
-    if(cur==null)return;
-    let prev=0;
-    if((Date.now()-b*BK)<100000)prev=(await call("o"+(b-1),false))||0;   // اول بازه هنوز همه نشمرده‌اند
-    S.online=Math.max(cur,prev);draw();
-  }
-  beat();setInterval(beat,90000);
-})();
-loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);setInterval(()=>{if(!document.hidden)loadAn()},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();loadMarket()}});
-
-</script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
