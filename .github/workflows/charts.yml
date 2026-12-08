@@ -1,0 +1,61 @@
+name: update-charts
+on:
+  schedule:
+    - cron: "*/30 * * * *"     # کندل‌های ۱ ساعته و بالاتر هر نیم‌ساعت از نمودار منبع خوانده می‌شود
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-charts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests playwright==1.48.0
+      - name: Cache browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.48.0-chromium
+      - run: python -m playwright install --with-deps chromium
+        if: steps.pw.outputs.cache-hit != 'true'
+      - run: python -m playwright install-deps chromium
+        if: steps.pw.outputs.cache-hit == 'true'
+
+      - name: Candles from the source chart (symbols x 1h, daily, weekly)
+        run: python fetch_site.py
+        env:
+          MODE: charts
+          ANALYSIS_BUDGET: "480"
+          SOURCE_URL: ${{ vars.SOURCE_URL }}
+
+      - name: Debug files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-charts
+          path: debug/
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Save charts for the website
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          [ -d charts ] && git add charts
+          git commit -m "update charts" || echo "no changes"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && break
+            sleep 3
+          done
