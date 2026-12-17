@@ -1,0 +1,4 @@
+Contact: https://t.me/koroshpbi
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: fa, en
+Canonical: https://koroshpbi.github.io/.well-known/security.txt

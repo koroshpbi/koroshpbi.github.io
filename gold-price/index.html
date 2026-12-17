@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://koroshpbi.github.io/gold-price/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev https://api.counterapi.dev https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -29,18 +31,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/theme.css">
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
+<a class="skip" href="#main">پرش به محتوا</a>
 <header class="phead"><div class="topbar">
   <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e8ae"/><stop offset=".45" stop-color="#d9b04f"/><stop offset="1" stop-color="#9a6d1c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#14110b"/><path d="M19 25 26 15h12l7 10-13 25z" fill="url(#lgt)"/><path d="M19 25h26M26 15l6 10 6-10M32 25v25" stroke="#14110b" stroke-width="1.6" fill="none" opacity=".55"/></svg><span>جواهری کورش<small>طلای پنجه‌باشی · ساوه</small></span></a>
   <nav class="menu" aria-label="منوی اصلی"><a href="/">خانه</a><a href="/gold-price/" aria-current="page">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/">درباره ما</a></nav>
-  <button class="theme" id="theme" data-site-theme aria-label="تغییر تم روشن و تاریک">🌓</button>
+  <button class="theme" id="theme" data-site-theme aria-label="تغییر تم روشن و تاریک"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#contrast"/></svg></button>
 </div><div class="in"><div class="crumbs"><a href="/">خانه</a> › قیمت روز طلا و سکه</div>
 <h1>قیمت روز طلا و سکه</h1><p>قیمت لحظه‌ای طلای ۱۸ عیار، آب‌شده، انواع سکه، دلار و اونس جهانی؛ چند بار در ساعت به‌روز می‌شود.</p></div></header>
-<main class="page prose">
+<main class="page prose" id="main">
 
 <h2>قیمت‌های امروز</h2>
-<div class="spec" id="lp"><!--SNAPSHOT_START ts=1797487536--><table><tr><th>عنوان</th><th>قیمت (تومان)</th></tr><tr><td>طلای ۱۸ عیار (هر گرم)</td><td class="num">۲۵٬۳۸۸٬۹۸۰</td></tr><tr><td>آب‌شده (هر مثقال)</td><td class="num">۱۰۹٬۹۸۰٬۰۰۰</td></tr><tr><td>سکه امامی</td><td class="num">۲۵۶٬۰۰۰٬۰۰۰</td></tr><tr><td>سکه بهار آزادی</td><td class="num">۲۴۹٬۰۰۰٬۰۰۰</td></tr><tr><td>نیم‌سکه</td><td class="num">۱۳۳٬۵۰۰٬۰۰۰</td></tr><tr><td>ربع‌سکه</td><td class="num">۷۲٬۵۰۰٬۰۰۰</td></tr><tr><td>سکه گرمی</td><td class="num">۳۶٬۰۰۰٬۰۰۰</td></tr><tr><td>دلار آمریکا</td><td class="num">۲۸۵٬۸۰۰</td></tr><tr><td>تتر</td><td class="num">۲۹۶٬۹۰۰</td></tr><tr><td>درهم امارات</td><td class="num">۷۹٬۵۹۰</td></tr><tr><td>اونس جهانی طلا ($)</td><td class="num">۳٬۶۷۶</td></tr></table><p class="note" style="padding:8px 18px;margin:0">قیمت‌های ثبت‌شده در <time datetime="2026-12-17T09:35:36.920103+03:30">۲۶ آذر ۱۴۰۵، ساعت ۰۹:۳۵</time>؛ نسخه‌ی زنده بعد از بارگذاری صفحه جایگزین می‌شود.</p><!--SNAPSHOT_END--></div>
+<div class="spec" id="lp"><!--SNAPSHOT_START--><p class="note" style="padding:14px 18px;margin:0">در حال دریافت قیمت‌ها…</p><!--SNAPSHOT_END--></div>
 <p class="note" id="lpAge"></p>
 <h2>قیمت‌ها را چطور بخوانیم</h2>
 <ul>
@@ -51,33 +55,33 @@
 </ul>
 <div class="callout"><b>حباب سکه چیست؟</b> اختلاف قیمت بازار یک سکه با ارزش ذاتی طلای آن (وزن × عیار × قیمت طلای خام). هرچه تقاضا برای سکه بیشتر باشد، حباب بزرگ‌تر می‌شود؛ حباب می‌تواند منفی هم باشد.</div>
 <h2>قیمت ساعتی را کجا ببینم؟</h2>
-<p>قیمت‌های هر ساعت در <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc">کانال تلگرام @kouroshjewelery</a> منتشر می‌شود و تحلیل تکنیکال نمادها هم در <a href="/#analysis">بخش تحلیل صفحه‌ی اصلی</a> هست.</p>
+<p>قیمت‌های هر ساعت در <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener noreferrer" data-track="tgc">کانال تلگرام @kouroshjewelery</a> منتشر می‌شود و تحلیل تکنیکال نمادها هم در <a href="/#analysis">بخش تحلیل صفحه‌ی اصلی</a> هست.</p>
 <div class="next"><a href="/gold-calculator/">ماشین‌حساب قیمت طلا</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/used-gold/">فروش طلای دست‌دوم</a></div>
 
 <h2>پرسش‌های پرتکرار</h2><div class="faq"><details><summary>قیمت طلای ۱۸ عیار امروز چقدر است؟</summary><p>قیمت لحظه‌ای هر گرم طلای ۱۸ عیار در جدول بالای همین صفحه نمایش داده می‌شود و چند بار در ساعت به‌روز می‌شود.</p></details><details><summary>چرا قیمت سکه با قیمت طلا فرق دارد؟</summary><p>قیمت سکه شامل ارزش طلای داخل سکه و «حباب» است؛ حباب از تقاضای بازار و نوسان دلار و اونس تأثیر می‌گیرد.</p></details><details><summary>قیمت خرید طلا از مشتری چقدر است؟</summary><p>قیمت خرید طلای دست‌دوم در نوار بالای سایت با عنوان «خرید ما از شما (گرم ۱۸)» نمایش داده می‌شود؛ مبلغ نهایی بعد از بررسی وزن و عیار قطعه تعیین می‌شود.</p></details></div>
 <div class="cta-band"><h2>برای قیمت دقیق و دیدن مدل‌ها با ما در ارتباط باشید</h2><p>در ساوه، بازار سرپوشیده، نبش گذر البرز؛ هر روز ۹ صبح تا ۹ شب.</p>
-<div class="cta"><a class="btn b1" href="tel:+989181617968" data-track="call">📞 تماس بگیرید</a>
-<a class="btn b3" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig">📷 اینستاگرام</a>
-<a class="btn b4" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc">✈️ کانال قیمت روز</a></div></div>
+<div class="cta"><a class="btn b1" href="tel:+989181617968" data-track="call"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#phone"/></svg> تماس بگیرید</a>
+<a class="btn b3" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener noreferrer" data-track="ig"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg> اینستاگرام</a>
+<a class="btn b4" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener noreferrer" data-track="tgc"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg> کانال قیمت روز</a></div></div>
 </main>
 <footer class="footer-x">
 <div class="foot">
   <div><h4>جواهری کورش | طلای پنجه‌باشی</h4>
-    <div>📍 ساوه، بازار سرپوشیده، نبش گذر البرز</div><div>🕒 هر روز، ۹ صبح تا ۹ شب</div>
+    <div><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pin"/></svg> ساوه، بازار سرپوشیده، نبش گذر البرز</div><div><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#clock"/></svg> هر روز، ۹ صبح تا ۹ شب</div>
     <a href="tel:+989181617968" data-track="call" dir="ltr" style="display:inline-block;unicode-bidi:isolate">۰۹۱۸ ۱۶۱ ۷۹۶۸</a>
-    <a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener" data-track="map">مسیریابی روی نقشه</a></div>
+    <a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener noreferrer" data-track="map">مسیریابی روی نقشه</a></div>
   <div><h4>صفحه‌ها</h4><a href="/gold-price/">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/">درباره ما</a></div>
   <div><h4>ما را دنبال کنید</h4>
-    <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">اینستاگرام: @panjehbashi_gold</a>
-    <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">کانال قیمت روز تلگرام: @kouroshjewelery</a>
-    <a href="https://t.me/koroshpbi" target="_blank" rel="noopener me" data-track="tg">پیام در تلگرام: @koroshpbi</a></div>
+    <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="me noopener noreferrer" data-track="ig">اینستاگرام: @panjehbashi_gold</a>
+    <a href="https://t.me/kouroshjewelery" target="_blank" rel="me noopener noreferrer" data-track="tgc">کانال قیمت روز تلگرام: @kouroshjewelery</a>
+    <a href="https://t.me/koroshpbi" target="_blank" rel="me noopener noreferrer" data-track="tg">پیام در تلگرام: @koroshpbi</a></div>
 </div>
 <div class="copy">قیمت‌ها و تحلیل‌های این سایت اطلاع‌رسانی‌اند و توصیه‌ی مالی نیستند؛ برای قیمت نهایی با فروشگاه هماهنگ کنید.</div>
 </footer>
 <div class="dock" aria-label="دسترسی سریع">
-  <a class="c1" href="tel:+989181617968" data-track="call"><span>📞</span>تماس</a>
-  <a class="c2" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig"><span>📷</span>اینستاگرام</a>
-  <a class="c3" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc"><span>✈️</span>کانال قیمت</a>
+  <a class="c1" href="tel:+989181617968" data-track="call"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#phone"/></svg></span>تماس</a>
+  <a class="c2" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener noreferrer" data-track="ig"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg></span>اینستاگرام</a>
+  <a class="c3" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener noreferrer" data-track="tgc"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg></span>کانال قیمت</a>
 </div>
 <script>
 (async function(){

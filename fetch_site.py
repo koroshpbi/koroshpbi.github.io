@@ -23,11 +23,12 @@ import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import requests
 from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-08-v8-charts-fix"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-11-v11-private-charts"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -183,10 +184,54 @@ def dump_ticker(leaves):
         pass
 
 
+def herat_calibrated(leaves, found):
+    """جایگاه ردیف‌ها را از نمادهای شناخته‌شده (دلار، امامی، آبشده، ۱۸ عیار) یاد می‌گیرد: قیمت‌هایی که تقریباً با
+    جدول‌ها برابرند ردیف‌شان را نشان می‌دهند؛ با رگرسیون خطی ردیف «دلار هرات» پیش‌بینی می‌شود."""
+    hl = [l for l in leaves if "هرات" in norm(l["t"]) and "دلار" in norm(l["t"]) and len(norm(l["t"])) < 30]
+    if not hl or "usd" not in found:
+        return None
+    L = min(hl, key=lambda l: l["y"])
+    prices = []
+    for l in leaves:
+        t = re.sub(r"^[^\d-]+|[^\d]+$", "", norm(l["t"]))
+        if abs(l["y"] - L["y"]) <= 900 and l["x"] < L["x"] - 150 and re.fullmatch(r"-?\d[\d,]*(\.\d+)?", t) and len(t.replace(",", "")) >= 4:
+            prices.append((l["y"], float(t.replace(",", ""))))
+    if len(prices) < 3:
+        return None
+    pairs, used = [], set()
+    for rx, key in KNOWN_ROWS:
+        nm = [l for l in leaves if re.search(rx, norm(l["t"])) and "حواله" not in norm(l["t"])]
+        if not nm or key not in found:
+            continue
+        n = min(nm, key=lambda l: l["y"])
+        ref = found[key]["toman"]
+        cand = [(abs(v - ref) / ref, y, v) for y, v in prices if abs(v - ref) / ref < 0.05 and y not in used]
+        if cand:
+            best = min(cand)
+            used.add(best[1])
+            pairs.append((n["y"], best[1]))
+    if len(pairs) < 2:
+        return None
+    mx, my = sum(p[0] for p in pairs) / len(pairs), sum(p[1] for p in pairs) / len(pairs)
+    den = sum((p[0] - mx) ** 2 for p in pairs) or 1
+    a = sum((p[0] - mx) * (p[1] - my) for p in pairs) / den
+    pred = my + a * (L["y"] - mx)
+    ys = sorted(y for y, _ in prices)
+    gap = sorted(b - a2 for a2, b in zip(ys, ys[1:]) if b - a2 > 5)
+    tol = max(20, 0.45 * (gap[len(gap) // 2] if gap else 60))
+    y, v = min(prices, key=lambda p: abs(p[0] - pred))
+    if abs(y - pred) > tol or not 0.8 <= v / found["usd"]["toman"] <= 1.25:
+        return None
+    return v
+
+
 def herat_from_ticker(leaves, found):
     """«دلار هرات» در تایم‌لاین بالای صفحه است (نام‌ها سمت راست، قیمت‌ها سمت چپ). قیمت‌ها و نام‌ها را
     به ترتیب ردیف جفت می‌کنیم (مستقل از اینکه کدام نمادها در تایم‌لاین هستند) و فقط وقتی می‌پذیریم که
     جفت‌شدنِ نمادهای شناخته‌شده‌ی همان تایم‌لاین (دلار، امامی، آبشده، ۱۸ عیار) با جدول‌ها بخواند."""
+    v0 = herat_calibrated(leaves, found)
+    if v0:
+        return v0, None
     hl = [l for l in leaves if "هرات" in norm(l["t"]) and "دلار" in norm(l["t"]) and len(norm(l["t"])) < 30]
     if not hl:
         return None, "برچسب «دلار هرات» در صفحه پیدا نشد"
@@ -676,21 +721,68 @@ M5_KEEP = 1728                                                               # �
 CHART_JS = r"""() => {
   const H = window.Highcharts;
   if (!H || !H.charts) return {err: 'Highcharts در صفحه نیست'};
+  const alive = H.charts.filter(c => c && c.container && c.series);
+  const vis = alive.filter(c => document.body.contains(c.container) && c.container.getBoundingClientRect().width > 0);
+  const order = (vis.length ? vis : alive).slice().reverse();          // جدیدترین نمودار اول (نمودارهای قدیمیِ نمادهای قبلی ممکن است بمانند)
   const info = [];
-  for (const ch of H.charts.filter(Boolean)) {
+  for (const ch of order) {
     for (const s of (ch.series || [])) {
       info.push((s.type || '?') + ':' + (s.name || ''));
       if (!['candlestick', 'ohlc'].includes(s.type)) continue;
       const xs = s.xData || [], ys = s.yData || [];
       if (xs.length && ys.length && Array.isArray(ys[0]) && ys[0].length >= 4)
-        return {name: s.name || '', type: s.type, data: xs.map((x, i) => [x, ys[i][0], ys[i][1], ys[i][2], ys[i][3]])};
+        return {name: s.name || '', type: s.type, data: xs.map((x, i) => [x, ys[i][0], ys[i][1], ys[i][2], ys[i][3]]), charts: order.length};
       const od = s.options && s.options.data;
       if (od && od.length && Array.isArray(od[0]) && od[0].length >= 5)
-        return {name: s.name || '', type: s.type, data: od.map(r => r.slice(0, 5))};
+        return {name: s.name || '', type: s.type, data: od.map(r => r.slice(0, 5)), charts: order.length};
     }
   }
   return {err: 'سری کندلی پیدا نشد', info};
 }"""
+
+
+def find_ohlc(obj, depth=0):
+    """در یک پاسخ JSON دنبال آرایه‌ی کندل می‌گردد: ردیف‌هایی مثل [زمان, باز, بالا, پایین, بسته]."""
+    if depth > 5:
+        return None
+    if isinstance(obj, list):
+        if len(obj) >= 5 and all(isinstance(r, list) and len(r) >= 5 for r in obj[:5]):
+            rows = []
+            for r in obj:
+                try:
+                    t, o, h, l, c = (float(x) for x in r[:5])
+                except Exception:
+                    return None
+                rows.append([t * 1000 if t < 1e11 else t, o, h, l, c])
+            if rows and all(r[0] > 1e11 for r in rows[:5]):
+                return rows
+            return None
+        for it in obj[:20]:
+            r = find_ohlc(it, depth + 1)
+            if r:
+                return r
+    elif isinstance(obj, dict):
+        for v in list(obj.values())[:30]:
+            r = find_ohlc(v, depth + 1)
+            if r:
+                return r
+    return None
+
+
+def net_candles(net, since):
+    """پاسخ‌های شبکه که بعد از زمان since آمده‌اند را می‌خواند و اولین آرایه‌ی کندل را برمی‌گرداند."""
+    for ts, resp in reversed(net):
+        if ts < since:
+            break
+        try:
+            if "json" not in (resp.headers.get("content-type") or "") and not resp.url.endswith(".json"):
+                continue
+            rows = find_ohlc(json.loads(resp.text()))
+        except Exception:
+            continue
+        if rows:
+            return rows, resp.url
+    return None, None
 
 
 def chart_key(label):
@@ -747,6 +839,9 @@ def grab_charts(page, errors):
     done_keys = []
     seen_sig = {}
     prices_now = jload("prices.json", {})
+    net, net_log = [], []
+    page.on("response", lambda r: net.append((time.time(), r)))
+    prev_pname = ""
     for w in wanted:
         if time.time() > t_end:
             errors[w["key"]] = "زمان تمام شد؛ اجرای بعدی"
@@ -757,16 +852,28 @@ def grab_charts(page, errors):
             errors[w["key"]] = "انتخاب نماد ممکن نشد: " + repr(e)[:100]
             continue
         want = sym_key(w["label"])
+        base, _sg, ck0, _ln = read_panel(page, want, prev_pname, None, min_wait=800)   # مطمئن شو صفحه به همین نماد رفته
+        if ck0:
+            prev_pname = ck0
+        try:
+            page.evaluate("(document.querySelector('.highcharts-container')||{scrollIntoView(){}}).scrollIntoView({block:'center'})")
+        except Exception:
+            pass
         tfs, prev_sig = {}, None
+        r0 = read_chart(page)                                # وضعیت فعلی نمودار؛ هر بازه باید با آن فرق کند
+        if r0.get("data"):
+            d0 = r0["data"]
+            prev_sig = (len(d0), d0[0][0], d0[-1][0])
         for fid, _ in FRAMES:
             if fid == "h5":                                  # ۴ ساعته از روی کندل ۱ ساعته ساخته می‌شود؛ ۵ ساعته لازم نیست
                 continue
             if not click_frame(page, fid):
                 errors[f"{w['key']}/{fid}"] = "دکمه‌ی تایم‌فریم پیدا نشد"
                 continue
+            t_click = time.time()
             wait_frame_active(page, fid)
             got, last_err = None, ""
-            for _ in range(14):                              # تا ~۷ ثانیه برای عوض شدن داده‌ی نمودار
+            for _ in range(18):                              # تا ~۹ ثانیه برای عوض شدن داده‌ی نمودار
                 page.wait_for_timeout(500)
                 r = read_chart(page)
                 if r.get("err") or not r.get("data"):
@@ -783,6 +890,15 @@ def grab_charts(page, errors):
                     prev_sig = sig
                     break
                 last_err = "داده‌ی نماد قبلی هنوز روی نمودار است"
+            if not got:                                      # راه دوم: داده‌ی JSON که خود صفحه همین الان از شبکه گرفته
+                rows, url = net_candles(net, t_click - 1)
+                if rows:
+                    c2 = clean_candles(rows)
+                    if len(c2) >= 5 and ratio_ok(w["key"], c2[-1][4], prices_now):
+                        sg = (len(c2), c2[0][0], c2[-1][0])
+                        if sg != seen_sig.get(fid):
+                            got, prev_sig = c2, sg
+                            net_log.append({"key": w["key"], "frame": fid, "url": url[:160], "n": len(c2)})
             if not got:
                 errors[f"{w['key']}/{fid}"] = "کندل بارگذاری نشد: " + last_err
                 continue
@@ -800,7 +916,66 @@ def grab_charts(page, errors):
             print(f"  ✓ نمودار {w['key']}: " + ", ".join(f"{k}={len(v)}" for k, v in tfs.items()), flush=True)
         else:
             print(f"  ✗ نمودار {w['key']}: هیچ تایم‌فریمی خوانده نشد", flush=True)
+    try:
+        urls = []
+        for ts, r in net[-400:]:
+            ct = r.headers.get("content-type") or ""
+            if "json" in ct or r.url.endswith(".json"):
+                urls.append({"url": r.url[:200], "status": r.status, "type": ct[:40]})
+        json.dump({"used": net_log, "json_responses": urls[-60:]}, open("debug/chart_net.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception:
+        pass
     return done_keys
+
+
+def wk_cfg():
+    url, tok = os.environ.get("LIVE_URL", ""), os.environ.get("LIVE_TOKEN", "")
+    return (url.rstrip("/"), tok) if url and tok and os.environ.get("CHARTS_PRIVATE", "1") != "0" else None
+
+
+WK_FILE = {"src": "charts/{k}.json", "own": "charts/own-{k}.json", "m5": "charts/m5-{k}.json"}
+
+
+def wk_pull(kinds):
+    """وضعیت ذخیره‌شده‌ی کندل‌ها را از Worker می‌گیرد (داده‌ی نمودار در مخزن عمومی نگه داشته نمی‌شود)."""
+    cfg = wk_cfg()
+    if not cfg:
+        return
+    os.makedirs("charts", exist_ok=True)
+    for key in CHART_NAMES:
+        for kind in kinds:
+            try:
+                r = requests.get(cfg[0] + "/admin/data", params={"key": key, "kind": kind}, timeout=15,
+                                 headers={"Authorization": "Bearer " + cfg[1]})
+                d = r.json() if r.ok else {}
+            except Exception:
+                continue
+            if not d:
+                continue
+            obj = {"key": key, "m5": d.get("m5", [])} if kind == "m5" else {"key": key, "tf": d}
+            json.dump(obj, open(WK_FILE[kind].format(k=key), "w", encoding="utf-8"), separators=(",", ":"))
+
+
+def wk_push(kinds):
+    cfg = wk_cfg()
+    if not cfg:
+        return
+    for key in CHART_NAMES:
+        for kind in kinds:
+            path = WK_FILE[kind].format(k=key)
+            if not os.path.exists(path):
+                continue
+            try:
+                d = json.load(open(path, encoding="utf-8"))
+                data = {"m5": d.get("m5", [])} if kind == "m5" else d.get("tf", {})
+                if not data or not any(data.values()):
+                    continue
+                r = requests.post(cfg[0] + "/admin/data", json={"key": key, "kind": kind, "data": data}, timeout=30,
+                                  headers={"Authorization": "Bearer " + cfg[1]})
+                if not r.ok:
+                    print("  push", key, kind, r.status_code, flush=True)
+            except Exception as e:
+                print("  push خطا:", key, kind, repr(e)[:80], flush=True)
 
 
 def update_charts_index():
@@ -921,6 +1096,66 @@ def purge_bad_charts():
             os.remove(path)
 
 
+# ---------------------------------------------------------------- پخش زنده‌ی قیمت (Cloudflare Worker)
+def post_live(url, token, found, tries=2):
+    payload = {"prices": {k: {"toman": v["toman"], "time": v.get("time") or "", "change": v.get("change"),
+                              "unit": v.get("unit", "toman")} for k, v in found.items()}}
+    for _ in range(tries):
+        try:
+            r = requests.post(url.rstrip("/") + "/ingest", json=payload, timeout=10,
+                              headers={"Authorization": "Bearer " + token})
+            if r.ok:
+                return True
+            print("  ingest:", r.status_code, r.text[:100], flush=True)
+        except Exception as e:
+            print("  ingest خطا:", repr(e)[:100], flush=True)
+        time.sleep(1)
+    return False
+
+
+def live_loop(page, url, token, seconds, interval):
+    """صفحه‌ی منبع را باز نگه می‌دارد (خودش از سوکت قیمت زنده می‌گیرد) و هر چند ثانیه قیمت‌ها را به Worker می‌فرستد."""
+    t_end = time.time() + seconds
+    herat, ok_n, bad_n, last_reload, i = None, 0, 0, time.time(), 0
+    prev = jload("prices.json", {})
+    while time.time() < t_end:
+        t0 = time.time()
+        try:
+            i += 1
+            full = (i % 8 == 1)                                 # هر چند بار یک‌بار خوانش کامل برای دلار هرات
+            data = page.evaluate(JS if full else JS_LIGHT)
+            tables = parse_market(data)
+            found = pick_core(tables, prev)
+            if full and "g18" in found:
+                v, _w = herat_from_ticker(data.get("leaves", []), found)
+                herat = v or herat
+            if herat and "herat" not in found:
+                found["herat"] = {"toman": herat, "unit": "toman", "change": None, "time": ""}
+            found, _rej = sanity(found)
+            if "g18" in found and post_live(url, token, found):
+                ok_n += 1
+                bad_n = 0
+            else:
+                bad_n += 1
+        except Exception as e:
+            bad_n += 1
+            print("  خطا در خوانش:", repr(e)[:120], flush=True)
+        if bad_n >= 12:                                         # صفحه گیر کرده؛ خروج تا workflow دوباره شروع کند
+            print("چند خوانش پیاپی ناموفق؛ پایان.", flush=True)
+            return ok_n, False
+        if time.time() - last_reload > 25 * 60:                  # هر ۲۵ دقیقه صفحه تازه شود
+            try:
+                page.reload(wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(8000)
+            except Exception:
+                pass
+            last_reload = time.time()
+        if i % 50 == 0:
+            print(f"  live: {ok_n} ارسال موفق", flush=True)
+        time.sleep(max(0.5, interval - (time.time() - t0)))
+    return ok_n, True
+
+
 # ---------------------------------------------------------------- اجرا
 BLOCK = re.compile(r"just a moment|attention required|captcha|access denied|forbidden", re.I)
 
@@ -1039,6 +1274,18 @@ def main():
         b, pg, data, tables, found = opened
         tehran = datetime.now(ZoneInfo("Asia/Tehran"))
 
+        if mode == "live":
+            url, token = os.environ.get("LIVE_URL", ""), os.environ.get("LIVE_TOKEN", "")
+            if not url or not token:
+                print("LIVE_URL یا LIVE_TOKEN تنظیم نشده است.", flush=True)
+                b.close()
+                sys.exit(2)
+            n, healthy = live_loop(pg, url, token, int(os.environ.get("LIVE_SECONDS") or 20000),
+                                   float(os.environ.get("LIVE_INTERVAL") or 6))
+            print(f"پخش زنده تمام شد: {n} ارسال", flush=True)
+            b.close()
+            sys.exit(0 if healthy else 1)
+
         if mode in ("all", "prices"):
             if "herat" not in found:
                 try:
@@ -1054,10 +1301,12 @@ def main():
             if mode == "prices":
                 try:
                     secs = int(os.environ.get("SAMPLE_SECONDS") or 60)
+                    wk_pull(("m5", "own"))
                     ohlc, n = sample_prices(pg, tehran, sanity(found)[0], secs)
                     update_m5(ohlc, time.time() * 1000)
                     purge_bad_charts()
                     update_charts_index()
+                    wk_push(("m5", "own"))
                     print(f"کندل ۵ دقیقه‌ای برای {len(ohlc)} نماد از {n} نمونه ثبت شد", flush=True)
                 except Exception as e:
                     print("ثبت کندل ۵ دقیقه‌ای ناموفق:", repr(e)[:150], flush=True)
@@ -1068,6 +1317,7 @@ def main():
             try:
                 keys = grab_charts(pg, errors)
                 update_charts_index()
+                wk_push(("src",))
                 print(f"نمودار: {len(keys)} نماد ذخیره شد، {len(errors)} خطا", flush=True)
             except Exception as e:
                 errors["_fatal"] = repr(e)[:200]

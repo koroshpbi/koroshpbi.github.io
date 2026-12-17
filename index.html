@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://koroshpbi.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev https://api.counterapi.dev https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -152,37 +154,39 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .vis .off span{color:var(--mut)}@keyframes pl{50%{opacity:.35}}
 </style>
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
+<a class="skip" href="#main">پرش به محتوا</a>
 <noscript><p style="padding:12px;text-align:center">برای دیدن قیمت‌های لحظه‌ای، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
 <div class="tick" id="tick"></div>
-<a class="notice off" id="notice" target="_blank" rel="noopener"><span id="noticeT"></span></a>
+<a class="notice off" id="notice" target="_blank" rel="noopener noreferrer"><span id="noticeT"></span></a>
 
 <header class="hero">
   <div class="topbar">
   <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e8ae"/><stop offset=".45" stop-color="#d9b04f"/><stop offset="1" stop-color="#9a6d1c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#14110b"/><path d="M19 25 26 15h12l7 10-13 25z" fill="url(#lgt)"/><path d="M19 25h26M26 15l6 10 6-10M32 25v25" stroke="#14110b" stroke-width="1.6" fill="none" opacity=".55"/></svg><span>جواهری کورش<small>طلای پنجه‌باشی · ساوه</small></span></a>
   <nav class="menu" aria-label="منوی اصلی"><a href="/" aria-current="page">خانه</a><a href="/gold-price/">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/">درباره ما</a></nav>
-  <button class="theme" id="theme" aria-label="تغییر تم روشن و تاریک">🌓</button>
+  <button class="theme" id="theme" aria-label="تغییر تم روشن و تاریک"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#contrast"/></svg></button>
 </div>
   <div class="hero-in">
-    <span class="kicker">✦ ساوه · بازار سرپوشیده</span>
+    <span class="kicker">ساوه · بازار سرپوشیده</span>
     <h1 id="shopName"><span class="l1">جواهری کورش</span><span class="l2">طلای پنجه‌باشی</span></h1>
     <div class="orn">◆</div>
     <p class="lead">خرید و فروش طلای نو و دست‌دوم، سکه و آب‌شده با قیمت لحظه‌ای و شفاف؛ ماشین‌حساب قیمت و تحلیل بازار را همین‌جا ببینید.</p>
     <div class="cta">
-      <a class="btn b1" id="callBtn" href="tel:+989181617968" data-track="call">📞 تماس بگیرید</a>
-      <a class="btn b3" id="igBtn" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">📷 اینستاگرام</a>
-      <a class="btn b4" id="tgBtn" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">✈️ کانال قیمت روز</a>
+      <a class="btn b1" id="callBtn" href="tel:+989181617968" data-track="call"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#phone"/></svg> تماس بگیرید</a>
+      <a class="btn b3" id="igBtn" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="me noopener noreferrer" data-track="ig"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg> اینستاگرام</a>
+      <a class="btn b4" id="tgBtn" href="https://t.me/kouroshjewelery" target="_blank" rel="me noopener noreferrer" data-track="tgc"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg> کانال قیمت روز</a>
     </div>
   </div>
-  <div class="trust"><span>📍 ساوه، بازار سرپوشیده</span><span>🕒 هر روز، ۹ صبح تا ۹ شب</span><span>⚡ قیمت لحظه‌ای طلا و سکه</span><span>♻️ طلای نو و دست‌دوم</span></div>
+  <div class="trust"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pin"/></svg> ساوه، بازار سرپوشیده</span><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#clock"/></svg> هر روز، ۹ صبح تا ۹ شب</span><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#bolt"/></svg> قیمت لحظه‌ای طلا و سکه</span><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#recycle"/></svg> طلای نو و دست‌دوم</span></div>
 </header>
 
-<main>
+<main id="main">
   <section id="market">
     <h2>قیمت لحظه‌ای بازار <span class="live" id="mkLive"><i></i><span id="mkAge">…</span></span></h2>
     <div class="mkbar"><div class="tabs" id="mkTabs" style="margin:0"></div><input id="mkQ" type="search" placeholder="جستجو در قیمت‌ها…"></div>
-    <div id="mkBox"><!--SNAPSHOT_START ts=1797487536--><div class="tw"><h3>قیمت‌های ثبت‌شده در <time datetime="2026-12-17T09:35:36.920103+03:30">۲۶ آذر ۱۴۰۵، ساعت ۰۹:۳۵</time></h3><div class="sc"><table class="pt"><tbody><tr><td>طلای ۱۸ عیار (هر گرم)</td><td class="p">۲۵٬۳۸۸٬۹۸۰</td></tr><tr><td>آب‌شده (هر مثقال)</td><td class="p">۱۰۹٬۹۸۰٬۰۰۰</td></tr><tr><td>سکه امامی</td><td class="p">۲۵۶٬۰۰۰٬۰۰۰</td></tr><tr><td>سکه بهار آزادی</td><td class="p">۲۴۹٬۰۰۰٬۰۰۰</td></tr><tr><td>نیم‌سکه</td><td class="p">۱۳۳٬۵۰۰٬۰۰۰</td></tr><tr><td>ربع‌سکه</td><td class="p">۷۲٬۵۰۰٬۰۰۰</td></tr><tr><td>سکه گرمی</td><td class="p">۳۶٬۰۰۰٬۰۰۰</td></tr><tr><td>دلار آمریکا</td><td class="p">۲۸۵٬۸۰۰</td></tr><tr><td>تتر</td><td class="p">۲۹۶٬۹۰۰</td></tr><tr><td>درهم امارات</td><td class="p">۷۹٬۵۹۰</td></tr><tr><td>اونس جهانی طلا ($)</td><td class="p">۳٬۶۷۶</td></tr></tbody></table></div></div><!--SNAPSHOT_END--></div>
+    <div id="mkBox"><!--SNAPSHOT_START--><p class="note">در حال دریافت قیمت‌ها…</p><!--SNAPSHOT_END--></div>
   </section>
   <section id="shop">
     <h2>محصولات</h2>
@@ -200,13 +204,13 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
     <h2>خدمات و راهنما</h2>
     <p class="sub">هر صفحه توضیح کامل، روش محاسبه‌ی قیمت و نکات مهم همان موضوع را دارد.</p>
     <div class="fgrid">
-      <div class="fcard"><span class="ic">💍</span><h3>طلای نو</h3><p>انگشتر، دستبند، نیم‌ست، گوشواره، زنجیر، پلاک و النگو.</p><a class="more" href="/new-gold/">خرید طلای نو در ساوه</a></div>
-      <div class="fcard"><span class="ic">♻️</span><h3>طلای دست‌دوم</h3><p>ارزیابی بر اساس وزن، عیار و قیمت روز طلا.</p><a class="more" href="/used-gold/">فروش طلای دست‌دوم</a></div>
-      <div class="fcard"><span class="ic">🪙</span><h3>سکه</h3><p>امامی، بهار آزادی، نیم، ربع و گرمی؛ مشخصات و حباب.</p><a class="more" href="/coins/">خرید سکه</a></div>
-      <div class="fcard"><span class="ic">🥇</span><h3>طلای آب‌شده</h3><p>مثقال، عیار و تبدیل به معادل ۱۸ عیار.</p><a class="more" href="/abshodeh/">قیمت و راهنمای آب‌شده</a></div>
-      <div class="fcard"><span class="ic">📊</span><h3>نمودار</h3><p>کندل ۱۵ دقیقه تا ماهانه، اندیکاتور و ابزار رسم.</p><a class="more" href="/charts/">نمودار طلا و سکه</a></div>
-      <div class="fcard"><span class="ic">📈</span><h3>قیمت روز</h3><p>قیمت لحظه‌ای طلا، سکه، دلار و اونس.</p><a class="more" href="/gold-price/">قیمت روز طلا و سکه</a></div>
-      <div class="fcard"><span class="ic">🧮</span><h3>ماشین‌حساب</h3><p>قیمت تقریبی طلای نو و دست‌دوم قبل از مراجعه.</p><a class="more" href="/gold-calculator/">محاسبه قیمت طلا</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#ring"/></svg></span><h3>طلای نو</h3><p>انگشتر، دستبند، نیم‌ست، گوشواره، زنجیر، پلاک و النگو.</p><a class="more" href="/new-gold/">خرید طلای نو در ساوه</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#recycle"/></svg></span><h3>طلای دست‌دوم</h3><p>ارزیابی بر اساس وزن، عیار و قیمت روز طلا.</p><a class="more" href="/used-gold/">فروش طلای دست‌دوم</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#coin"/></svg></span><h3>سکه</h3><p>امامی، بهار آزادی، نیم، ربع و گرمی؛ مشخصات و حباب.</p><a class="more" href="/coins/">خرید سکه</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#bar"/></svg></span><h3>طلای آب‌شده</h3><p>مثقال، عیار و تبدیل به معادل ۱۸ عیار.</p><a class="more" href="/abshodeh/">قیمت و راهنمای آب‌شده</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#chart"/></svg></span><h3>نمودار</h3><p>کندل ۱۵ دقیقه تا ماهانه، اندیکاتور و ابزار رسم.</p><a class="more" href="/charts/">نمودار طلا و سکه</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#chart"/></svg></span><h3>قیمت روز</h3><p>قیمت لحظه‌ای طلا، سکه، دلار و اونس.</p><a class="more" href="/gold-price/">قیمت روز طلا و سکه</a></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#calc"/></svg></span><h3>ماشین‌حساب</h3><p>قیمت تقریبی طلای نو و دست‌دوم قبل از مراجعه.</p><a class="more" href="/gold-calculator/">محاسبه قیمت طلا</a></div>
     </div>
     <div class="next"><a href="/buy-sell-guide/">راهنمای خرید و فروش طلا</a><a href="/about/">درباره‌ی جواهری کورش</a></div>
   </section>
@@ -234,10 +238,10 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
   <section id="why">
     <h2>چرا جواهری کورش؟</h2>
     <div class="fgrid">
-      <div class="fcard"><span class="ic">⚡</span><h3>قیمت شفاف و روز</h3><p>قیمت‌ها چند بار در ساعت به‌روز می‌شوند و قیمت هر ساعت در کانال تلگرام هم منتشر می‌شود.</p></div>
-      <div class="fcard"><span class="ic">🧮</span><h3>قیمت را قبل از مراجعه ببینید</h3><p>با ماشین‌حساب سایت، قیمت تقریبی مدل موردنظرتان را بدانید.</p></div>
-      <div class="fcard"><span class="ic">🤝</span><h3>خرید و فروش در یک جا</h3><p>طلای نو، دست‌دوم، سکه و آب‌شده؛ هم خرید، هم فروش.</p></div>
-      <div class="fcard"><span class="ic">📍</span><h3>در دسترس در ساوه</h3><p>بازار سرپوشیده، نبش گذر البرز؛ هر روز ۹ صبح تا ۹ شب.</p></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#bolt"/></svg></span><h3>قیمت شفاف و روز</h3><p>قیمت‌ها چند بار در ساعت به‌روز می‌شوند و قیمت هر ساعت در کانال تلگرام هم منتشر می‌شود.</p></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#calc"/></svg></span><h3>قیمت را قبل از مراجعه ببینید</h3><p>با ماشین‌حساب سایت، قیمت تقریبی مدل موردنظرتان را بدانید.</p></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#shield"/></svg></span><h3>خرید و فروش در یک جا</h3><p>طلای نو، دست‌دوم، سکه و آب‌شده؛ هم خرید، هم فروش.</p></div>
+      <div class="fcard"><span class="ic"><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pin"/></svg></span><h3>در دسترس در ساوه</h3><p>بازار سرپوشیده، نبش گذر البرز؛ هر روز ۹ صبح تا ۹ شب.</p></div>
     </div>
   </section>
 
@@ -245,20 +249,20 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
     <h2>ما را دنبال کنید</h2>
     <p class="sub">جدیدترین مدل‌ها در اینستاگرام و قیمت ساعتی طلا و سکه در کانال تلگرام.</p>
     <div class="social">
-      <div class="scard ig"><h3>📷 اینستاگرام</h3><p>نمونه‌کارها و مدل‌های تازه‌ی طلا و جواهر را در صفحه‌ی @panjehbashi_gold ببینید.</p><a class="btn" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">دنبال کردن @panjehbashi_gold</a></div>
-      <div class="scard tgc"><h3>✈️ کانال قیمت روز</h3><p>قیمت طلا، سکه و ارز هر ساعت در کانال @kouroshjewelery منتشر می‌شود.</p><a class="btn" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">عضویت در @kouroshjewelery</a></div>
+      <div class="scard ig"><h3><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg> اینستاگرام</h3><p>نمونه‌کارها و مدل‌های تازه‌ی طلا و جواهر را در صفحه‌ی @panjehbashi_gold ببینید.</p><a class="btn" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="me noopener noreferrer" data-track="ig">دنبال کردن @panjehbashi_gold</a></div>
+      <div class="scard tgc"><h3><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg> کانال قیمت روز</h3><p>قیمت طلا، سکه و ارز هر ساعت در کانال @kouroshjewelery منتشر می‌شود.</p><a class="btn" href="https://t.me/kouroshjewelery" target="_blank" rel="me noopener noreferrer" data-track="tgc">عضویت در @kouroshjewelery</a></div>
     </div>
   </section>
 
   <section id="contact">
     <h2>ارتباط و آدرس</h2>
     <div class="info">
-      <div class="box"><b>📞 تلفن</b><a id="phone" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="tel:+989181617968" data-track="call">۰۹۱۸ ۱۶۱ ۷۹۶۸</a></div>
-      <div class="box"><b>✈️ تلگرام</b><a id="tg" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://t.me/koroshpbi" target="_blank" rel="noopener" data-track="tg">@koroshpbi</a></div>
-      <div class="box"><b>📷 اینستاگرام</b><a id="ig" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">@panjehbashi_gold</a></div>
-      <div class="box"><b>📢 کانال قیمت روز</b><a id="tgCh" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">@kouroshjewelery</a></div>
-      <div class="box"><b>📍 آدرس مغازه</b><span id="addr">ساوه، بازار سرپوشیده، نبش گذر البرز</span><br><a class="btn b2" id="map" href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener" data-track="map">مسیریابی</a></div>
-      <div class="box"><b>🕒 ساعت کاری</b><span id="hours">هر روز، ۹ صبح تا ۹ شب</span></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#phone"/></svg> تلفن</b><a id="phone" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="tel:+989181617968" data-track="call">۰۹۱۸ ۱۶۱ ۷۹۶۸</a></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg> تلگرام</b><a id="tg" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://t.me/koroshpbi" target="_blank" rel="noopener noreferrer" data-track="tg">@koroshpbi</a></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg> اینستاگرام</b><a id="ig" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="me noopener noreferrer" data-track="ig">@panjehbashi_gold</a></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg> کانال قیمت روز</b><a id="tgCh" dir="ltr" style="display:inline-block;unicode-bidi:isolate" href="https://t.me/kouroshjewelery" target="_blank" rel="me noopener noreferrer" data-track="tgc">@kouroshjewelery</a></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pin"/></svg> آدرس مغازه</b><span id="addr">ساوه، بازار سرپوشیده، نبش گذر البرز</span><br><a class="btn b2" id="map" href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener noreferrer" data-track="map">مسیریابی</a></div>
+      <div class="box"><b><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#clock"/></svg> ساعت کاری</b><span id="hours">هر روز، ۹ صبح تا ۹ شب</span></div>
     </div>
   </section>
 
@@ -282,21 +286,21 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 <footer class="footer-x">
 <div class="foot">
   <div><h4>جواهری کورش | طلای پنجه‌باشی</h4>
-    <div>📍 ساوه، بازار سرپوشیده، نبش گذر البرز</div><div>🕒 هر روز، ۹ صبح تا ۹ شب</div>
+    <div><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#pin"/></svg> ساوه، بازار سرپوشیده، نبش گذر البرز</div><div><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#clock"/></svg> هر روز، ۹ صبح تا ۹ شب</div>
     <a href="tel:+989181617968" data-track="call" dir="ltr" style="display:inline-block;unicode-bidi:isolate">۰۹۱۸ ۱۶۱ ۷۹۶۸</a>
-    <a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener" data-track="map">مسیریابی روی نقشه</a></div>
+    <a href="https://maps.app.goo.gl/9rnz3SUziRxynszt9?g_st=it" target="_blank" rel="noopener noreferrer" data-track="map">مسیریابی روی نقشه</a></div>
   <div><h4>صفحه‌ها</h4><a href="/gold-price/">قیمت روز</a><a href="/charts/">نمودار</a><a href="/new-gold/">طلای نو</a><a href="/used-gold/">دست‌دوم</a><a href="/coins/">سکه</a><a href="/abshodeh/">آب‌شده</a><a href="/gold-calculator/">ماشین‌حساب</a><a href="/buy-sell-guide/">راهنما</a><a href="/about/">درباره ما</a></div>
   <div><h4>ما را دنبال کنید</h4>
-    <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener me" data-track="ig">اینستاگرام: @panjehbashi_gold</a>
-    <a href="https://t.me/kouroshjewelery" target="_blank" rel="noopener me" data-track="tgc">کانال قیمت روز تلگرام: @kouroshjewelery</a>
-    <a href="https://t.me/koroshpbi" target="_blank" rel="noopener me" data-track="tg">پیام در تلگرام: @koroshpbi</a></div>
+    <a href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="me noopener noreferrer" data-track="ig">اینستاگرام: @panjehbashi_gold</a>
+    <a href="https://t.me/kouroshjewelery" target="_blank" rel="me noopener noreferrer" data-track="tgc">کانال قیمت روز تلگرام: @kouroshjewelery</a>
+    <a href="https://t.me/koroshpbi" target="_blank" rel="me noopener noreferrer" data-track="tg">پیام در تلگرام: @koroshpbi</a></div>
 </div>
-<div class="copy"><div class="ver" id="ver">نسخه‌ی سایت: v6</div>قیمت‌ها و تحلیل‌های این سایت اطلاع‌رسانی‌اند و توصیه‌ی مالی نیستند؛ برای قیمت نهایی با فروشگاه هماهنگ کنید.</div>
+<div class="copy"><div class="ver" id="ver" hidden>نسخه‌ی سایت: v7</div>قیمت‌ها و تحلیل‌های این سایت اطلاع‌رسانی‌اند و توصیه‌ی مالی نیستند؛ برای قیمت نهایی با فروشگاه هماهنگ کنید.</div>
 </footer>
 <div class="dock" aria-label="دسترسی سریع">
-  <a class="c1" href="tel:+989181617968" data-track="call"><span>📞</span>تماس</a>
-  <a class="c2" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener" data-track="ig"><span>📷</span>اینستاگرام</a>
-  <a class="c3" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener" data-track="tgc"><span>✈️</span>کانال قیمت</a>
+  <a class="c1" href="tel:+989181617968" data-track="call"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#phone"/></svg></span>تماس</a>
+  <a class="c2" href="https://www.instagram.com/panjehbashi_gold/" target="_blank" rel="noopener noreferrer" data-track="ig"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg></span>اینستاگرام</a>
+  <a class="c3" href="https://t.me/kouroshjewelery" target="_blank" rel="noopener noreferrer" data-track="tgc"><span><svg class="i " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#telegram"/></svg></span>کانال قیمت</a>
 </div>
 
 <script src="assets/config.js"></script>
@@ -330,15 +334,30 @@ function renderGrid(){
 
   $("grid").innerHTML=(works.filter(inTab).length?"":'<p class="note">هنوز نمونه‌کاری ثبت نشده است.</p>')+works.filter(inTab).map(i=>`<div class="card">${picHtml(i)}<div class="cb"><h3>${esc(i.n)}</h3>${metaHtml(i)}${priceHtml(i)}</div></div>`).join("");
 }
+let LIVE_TS=0,lastSig="";
 async function load(){
-  try{
-    const r=await fetch("prices.json?_="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw 0;
-    const j=await r.json();
-    const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time,stale:!!j[k].stale}}
-    if(N.g18){P=N;live=true}
-  }catch(e){}
-  renderTick();renderGrid();
+  let done=false;
+  if(C.live){
+    try{
+      const r=await fetch(C.live.replace(/\/$/,"")+"/prices",{cache:"no-store"});
+      if(r.ok){const j=await r.json();
+        if(j&&j.prices&&j.ts&&Date.now()-j.ts<180000){
+          const N={};for(const k in j.prices){const p=j.prices[k];if(p&&typeof p.toman==="number"&&isFinite(p.toman))N[k]={t:p.toman,time:p.time,stale:false}}
+          if(N.g18){P=N;live=true;LIVE_TS=j.ts;done=true}}}
+    }catch(e){}
+  }
+  if(!done){
+    try{
+      const r=await fetch("prices.json?_="+Date.now(),{cache:"no-store"});
+      if(!r.ok)throw 0;
+      const j=await r.json();
+      const N={};for(const k in j){if(j[k]&&j[k].toman)N[k]={t:j[k].toman,time:j[k].time,stale:!!j[k].stale}}
+      if(N.g18){P=N;live=true}
+    }catch(e){}
+  }
+  const sig=JSON.stringify(P);
+  if(sig!==lastSig){lastSig=sig;renderTick();renderGrid()}
+  ageTick();
 }
 
 /* ===== پر کردن اطلاعات ===== */
@@ -393,8 +412,8 @@ function ask(q){
   if(r){add(r,"bot");return}
   const b=add("پیام شما را در تلگرام برای ما بفرستید تا همکارانمان سریع پاسخ دهند. متن شما کپی شد؛ در تلگرام فقط کافی است آن را بچسبانید.","bot");
   try{navigator.clipboard.writeText(q)}catch(e){}
-  const a=document.createElement("a");a.className="btn b1";a.target="_blank";a.rel="noopener";a.textContent="باز کردن تلگرام";a.href="https://t.me/"+C.tg;b.appendChild(document.createElement("br"));b.appendChild(a);
-  if(C.wa){const w=document.createElement("a");w.className="btn b2";w.target="_blank";w.rel="noopener";w.textContent="واتس‌اپ";w.href="https://wa.me/"+C.wa+"?text="+encodeURIComponent(q);b.appendChild(w)}
+  const a=document.createElement("a");a.className="btn b1";a.target="_blank";a.rel="noopener noreferrer";a.textContent="باز کردن تلگرام";a.href="https://t.me/"+C.tg;b.appendChild(document.createElement("br"));b.appendChild(a);
+  if(C.wa){const w=document.createElement("a");w.className="btn b2";w.target="_blank";w.rel="noopener noreferrer";w.textContent="واتس‌اپ";w.href="https://wa.me/"+C.wa+"?text="+encodeURIComponent(q);b.appendChild(w)}
   msgs.scrollTop=msgs.scrollHeight;
 }
 add("سلام 👋 به "+C.shop+" خوش آمدید. چطور کمک کنم؟","bot");
@@ -405,10 +424,11 @@ $("inp").onkeydown=e=>{if(e.key==="Enter"){ask($("inp").value);$("inp").value=""
 
 /* ===== نمونه‌کارها (از works.json) ===== */
 let works=[];
-function imgsOf(i){return i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[])}
+const okImg=p=>typeof p==="string"&&/^works\/[\w.\-]+$/.test(p);
+function imgsOf(i){return (i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[])).filter(okImg)}
 function picHtml(i){
   const im=imgsOf(i);
-  if(!im.length)return '<div class="pic">'+catOf(i.c).e+'</div>';
+  if(!im.length)return '<div class="pic"><svg class="i big" aria-hidden="true"><use href="assets/icons.svg#'+catOf(i.c).e+'"/></svg></div>';
   return '<div class="pic" data-id="'+esc(i.id)+'"><img src="'+esc((i.thumbs&&i.thumbs[0])||im[0])+'" alt="'+esc(i.n)+'" loading="lazy" decoding="async">'+(im.length>1?'<span class="cnt">'+fmt(im.length)+' عکس</span>':"")+'</div>';
 }
 let lbList=[],lbK=0;
@@ -423,7 +443,7 @@ function metaHtml(i){
 function priceHtml(i){
   if(i.sold)return '<div class="price"><span class="tag" style="margin:0">فروخته شد</span></div>';
   const p=priceOf(i);
-  return '<div class="price">'+(isFinite(p)&&p>0?fmt(p)+" تومان":"—")+'</div><a class="ord" data-id="'+esc(i.id)+'" href="https://t.me/'+C.tg+'" target="_blank" rel="noopener">سفارش در تلگرام</a>';
+  return '<div class="price">'+(isFinite(p)&&p>0?fmt(p)+" تومان":"—")+'</div><a class="ord" data-id="'+esc(i.id)+'" href="https://t.me/'+C.tg+'" target="_blank" rel="noopener noreferrer">سفارش در تلگرام</a>';
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function orderCopy(it){
@@ -460,7 +480,7 @@ $("lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;i
   }
   setTimeout(run,1500);
 })();
-renderTick();renderGrid();load();loadWorks();setInterval(()=>{if(!document.hidden)load()},10000);setInterval(loadWorks,3600000);
+renderTick();renderGrid();load();loadWorks();setInterval(()=>{if(!document.hidden)load()},C.live?4000:10000);setInterval(loadWorks,3600000);
 /* ===== جدول قیمت زنده ===== */
 const FEED=C.feed||"";
 let MK=null,mkSec=-1,mkQ="",prevMk={};
@@ -500,8 +520,9 @@ async function loadMarket(){
   }catch(e){if(!MK)$("mkBox").innerHTML='<p class="note">جدول قیمت‌ها هنوز آماده نیست.</p>'}
 }
 function ageTick(){
-  if(!MK||!MK.fetched_at)return;
-  const s=Math.max(0,Math.round(Date.now()/1000-MK.fetched_at));
+  const f=Math.max((MK&&MK.fetched_at)||0,LIVE_TS/1000);
+  if(!f)return;
+  const s=Math.max(0,Math.round(Date.now()/1000-f));
   const t=s<60?"همین الان":s<3600?fmt(Math.round(s/60))+" دقیقه پیش":fmt(Math.round(s/3600))+" ساعت پیش";
   $("mkAge").textContent="به‌روزرسانی: "+t;
   $("mkLive").classList.toggle("old",s>900);
@@ -534,7 +555,7 @@ function anTable(title,head,rows,sum){
   return `<div class="tw${head.length>4?" wide":""}"><h3>${title}</h3><div class="sc"><table class="pt"><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>${sum||""}</div>`;
 }
 const sumLine=s=>s&&(s.result||s.buy!=null)?`<div class="sum">نتیجه: <b>${esc(s.result||"—")}</b> — خرید ${fmt(s.buy||0)} · فروش ${fmt(s.sell||0)} · خنثی ${fmt(s.neutral||0)}</div>`:"";
-const nv=v=>v==null?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
+const nv=v=>typeof v!=="number"||!isFinite(v)?"—":v.toLocaleString("fa-IR",{maximumFractionDigits:3,useGrouping:false});
 function renderAn(){
   if(!AN||!AN.list||!AN.list.length)return;
   const L=AN.list,a=L.find(x=>x.id===anId)||L[0];
@@ -560,7 +581,7 @@ function renderAn(){
 }
 $("anSel").onchange=e=>{anId=e.target.value;renderAn()};
 $("anFr").onclick=e=>{const b=e.target.closest("[data-f]");if(b){anFr=b.dataset.f;renderAn()}};
-async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn();$("ver").textContent="نسخه‌ی سایت: v6 · داده‌ی تحلیل: "+(AN.version||"قدیمی")+" · "+(AN.updated||"")}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
+async function loadAn(){try{const r=await fetch(FEED+"analysis.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;AN=await r.json();renderAn();if(/[?&]debug\b/.test(location.search))$("ver").hidden=false;$("ver").textContent="نسخه‌ی سایت: v7 · داده‌ی تحلیل: "+(AN.version||"قدیمی")+" · "+(AN.updated||"")}catch(e){if(!AN)$("anBox").innerHTML='<p class="note">تحلیل هنوز آماده نیست.</p>'}}
 
 /* ===== آمار بازدید و تعداد آنلاین =====
    شمارنده‌ی رایگان بدون سرور: اول counterapi.dev، اگر جواب نداد abacus. «آنلاین» تقریبی است: هر بازدیدکننده‌ی فعال

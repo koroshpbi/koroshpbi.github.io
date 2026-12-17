@@ -2,8 +2,9 @@
 const C={
   shop:"جواهری کورش | طلای پنجه‌باشی",
   ig:"panjehbashi_gold", tgChannel:"kouroshjewelery",
+  live:"",   /* آدرس Worker قیمت زنده، مثل https://koroshpbi-live.نام‌شما.workers.dev ؛ خالی = فقط prices.json */
   buyCut:150000,
-  notice:"✨ توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi 🌟",
+  notice:"توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi",
   phone:"+989181617968", phoneShow:"۰۹۱۸ ۱۶۱ ۷۹۶۸",
   tg:"koroshpbi", wa:"",
   address:"ساوه، بازار سرپوشیده، نبش گذر البرز",
@@ -13,9 +14,9 @@ const C={
   /* فرمول: قیمت = طلای خام × وزن × (۱ + پایه٪ + اجرت٪) ؛ اجرت فقط برای طلای نو است */
   f:{base:7},
   cats:[
-    {id:"ring",n:"انگشتر",extra:11,e:"💍"},{id:"bracelet",n:"دستبند",extra:11,e:"✨"},{id:"halfset",n:"نیم‌ست",extra:11,e:"📿"},{id:"earring",n:"گوشواره",extra:11,e:"💎"},{id:"chain",n:"زنجیر",extra:11,e:"⛓️"},{id:"plaque",n:"پلاک",extra:11,e:"🏷️"},{id:"bangle",n:"النگو",extra:4,e:"⭕"},
-    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"🪙"},{id:"abshodeh",n:"آبشده",fixed:2,karat:true,e:"🥇"},
-    {id:"emami",n:"سکه امامی",key:"sekkeh",e:"🪙"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"🪙"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"🪙"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"🪙"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"🪙"}
+    {id:"ring",n:"انگشتر",extra:11,e:"ring"},{id:"bracelet",n:"دستبند",extra:11,e:"gem"},{id:"halfset",n:"نیم‌ست",extra:11,e:"gem"},{id:"earring",n:"گوشواره",extra:11,e:"gem"},{id:"chain",n:"زنجیر",extra:11,e:"chain"},{id:"plaque",n:"پلاک",extra:11,e:"tag"},{id:"bangle",n:"النگو",extra:4,e:"ring"},
+    {id:"parsian",n:"سکه پارسیان",fixed:7,e:"coin"},{id:"abshodeh",n:"آبشده",fixed:2,karat:true,e:"bar"},
+    {id:"emami",n:"سکه امامی",key:"sekkeh",e:"coin"},{id:"bahar",n:"سکه بهار آزادی",key:"bahar",e:"coin"},{id:"nim",n:"نیم‌سکه",key:"nim",e:"coin"},{id:"rob",n:"ربع‌سکه",key:"rob",e:"coin"},{id:"gerami",n:"سکه گرمی",key:"gerami",e:"coin"}
   ],
   samples:[ /* نمونه‌های اولیه؛ استفاده نمی‌شود */
     {n:"انگشتر ساده",c:"ring",t:"new",w:4.5},

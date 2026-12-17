@@ -1,39 +1,62 @@
-/* راه‌اندازی صفحه‌ی نمودار: دروازه‌ی ورود، بارگذاری داده، به‌روزرسانی زنده‌ی آخرین کندل */
+/* صفحه‌ی نمودار: ورود مدیر (رایگان)، ورود مشترک، خرید اشتراک، سپس نمودار حرفه‌ای */
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var DAYS=30*86400000,KEY="kc-unlock";
-  function unlocked(){try{var t=parseInt(localStorage.getItem(KEY)||"0",10);return t&&Date.now()-t<DAYS}catch(e){return false}}
-  var seen={ig:false,tg:false};
-  function check(){$("gEnter").disabled=!(seen.ig&&seen.tg);$("gIg").classList.toggle("done",seen.ig);$("gTg").classList.toggle("done",seen.tg)}
-  $("gIg").addEventListener("click",function(){setTimeout(function(){seen.ig=true;check()},1500)});
-  $("gTg").addEventListener("click",function(){setTimeout(function(){seen.tg=true;check()},1500)});
-  function open(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}$("gate").hidden=true;start()}
-  $("gEnter").addEventListener("click",open);
-  if(unlocked()){$("gate").hidden=true;start()}
-  var started=false;
-  function start(){
-    if(started)return;started=true;
-    fetch("/charts/index.json?_="+Math.floor(Date.now()/300000),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(idx){
-      var syms=(idx.symbols||[]);if(!syms.length)throw 0;
-      var ch=KChart.mount($("chart"),{symbols:syms,initial:syms[0].key,
-        load:function(key){
-          var q="?_="+Math.floor(Date.now()/300000);
-          var J=function(u){return fetch(u).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})};
-          return Promise.all([J("/charts/"+key+".json"+q),J("/charts/m5-"+key+".json"+q),J("/charts/own-"+key+".json"+q),
-            fetch("/prices.json"+q).then(function(r){return r.json()}).catch(function(){return{}})
-          ]).then(function(a){
-            var ref=a[3][key]&&a[3][key].toman;
-            var okv=function(b){if(!b||!b.length)return false;if(!ref)return true;var c=b[b.length-1][4],r=c/ref;return r>0.6&&r<1.6};
-            var src={},h=a[0].tf||{},own=a[2].tf||{};
-            ["h1","d1","w1"].forEach(function(k){
-              if(okv(h[k]))src[k]=h[k];            /* داده‌ی منبع فقط وقتی با قیمت امروزِ همین نماد بخواند */
-              else if(okv(own[k]))src[k]=own[k];   /* وگرنه کندلی که خود سایت ساخته */
-            });
-            src.m5=(a[1].m5||[]);
-            return src})}});
-      function live(){fetch("/prices.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
-        var k=ch.state.key,p=j[k];if(p&&p.toman&&p.ts&&Date.now()/1000-p.ts<1200)ch.setLive(p.toman,Date.now())}).catch(function(){})}
-      live();setInterval(function(){if(!document.hidden)live()},10000);
-    }).catch(function(){$("chart").innerHTML='<div class="callout">نمودار پس از اولین جمع‌آوری داده فعال می‌شود. چند ساعت بعد از راه‌اندازی دوباره سر بزنید.</div>'});
+  var W=(typeof C!=="undefined"&&C.live)?C.live.replace(/\/$/,""):"";
+  var fa=function(n){return Number(n).toLocaleString("fa-IR")};
+  var auth=null,prices={},app=null;
+  function adminTok(){try{return sessionStorage.getItem("gt")||localStorage.getItem("gt")||""}catch(e){return""}}
+  function userTok(){try{return localStorage.getItem("kt")||""}catch(e){return""}}
+  function hdr(a){return a.admin?{"Authorization":"Bearer "+a.token,"X-Auth":"admin"}:{"Authorization":"Bearer "+a.token}}
+  function api(path,o){o=o||{};var h=o.headers||{};if(o.body){h["Content-Type"]="application/json"}
+    return fetch(W+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:"no-store"}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{s:r.status,j:j}})})}
+  function show(id){["authBox","appBox","noServer"].forEach(function(x){if($(x))$(x).hidden=(x!==id)})}
+
+  if(!W){show("noServer");return}
+  /* 1) مدیر؟  2) مشترک؟  3) ورود/خرید */
+  (function boot(){
+    var at=adminTok();
+    var tryUser=function(){var ut=userTok();if(!ut)return authUI();api("/access",{headers:hdr({token:ut})}).then(function(r){if(r.j.mode==="user")start({token:ut,name:r.j.name,expires:r.j.expires});else{try{localStorage.removeItem("kt")}catch(e){}authUI()}}).catch(authUI)};
+    if(at)api("/access",{headers:hdr({admin:1,token:at})}).then(function(r){if(r.j.mode==="admin")start({admin:true,token:at});else tryUser()}).catch(tryUser);else tryUser();
+  })();
+
+  function authUI(){
+    show("authBox");
+    api("/plans").then(function(r){var P=r.j.plans||[],card=r.j.card||{},h="";
+      P.forEach(function(p){h+='<button type="button" class="plan" data-p="'+p.id+'"><b>'+p.title+'</b><span class="pr">'+fa(p.price)+' تومان</span><small>'+fa(p.days)+' روز دسترسی کامل</small></button>'});
+      $("plans").innerHTML=h;
+      $("cardInfo").innerHTML=card.number?('مبلغ را به کارت <b dir="ltr" style="unicode-bidi:isolate">'+card.number+'</b>'+(card.owner?' به نام <b>'+card.owner+'</b>':'')+(card.bank?' ('+card.bank+')':'')+' واریز کنید؛ بعد فرم زیر را کامل کنید.'):'اطلاعات کارت به‌زودی اعلام می‌شود.';
+    }).catch(function(){$("plans").textContent="دریافت پلن‌ها ممکن نشد."});
   }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-tab]");if(t){document.querySelectorAll("[data-tab]").forEach(function(x){x.classList.toggle("on",x===t)});$("tabLogin").hidden=t.dataset.tab!=="login";$("tabBuy").hidden=t.dataset.tab!=="buy"}
+    var p=e.target.closest(".plan");if(p){document.querySelectorAll(".plan").forEach(function(x){x.classList.toggle("on",x===p)});$("fPlan").value=p.dataset.p;$("buyForm").hidden=false}
+  });
+  $("loginBtn").addEventListener("click",function(){
+    var m=$("lPhone").value,pw=$("lPass").value;$("lMsg").textContent="در حال ورود…";
+    api("/auth/login",{method:"POST",body:{phone:m,password:pw}}).then(function(r){
+      if(r.s===200&&r.j.token){try{localStorage.setItem("kt",r.j.token)}catch(e){}start({token:r.j.token,name:r.j.name,expires:r.j.expires})}
+      else $("lMsg").textContent=r.j.error||"ورود ناموفق بود."}).catch(function(){$("lMsg").textContent="ارتباط با سرور برقرار نشد."})});
+  $("sendBtn").addEventListener("click",function(){
+    var b={name:$("fName").value,phone:$("fPhone").value,password:$("fPass").value,plan:$("fPlan").value,card4:$("fCard").value,paid_at:$("fTime").value,note:$("fNote").value};
+    if(!b.plan){$("fMsg").textContent="ابتدا یک پلن انتخاب کنید.";return}
+    $("fMsg").textContent="در حال ارسال…";
+    api("/request",{method:"POST",body:b}).then(function(r){
+      $("fMsg").textContent=r.j.ok?"درخواست ثبت شد. بعد از تأیید پرداخت، با همین شماره و رمز در تب «ورود» وارد شوید. برای سرعت بیشتر رسید را در تلگرام @koroshpbi بفرستید.":(r.j.error||"ثبت درخواست ناموفق بود.")}).catch(function(){$("fMsg").textContent="ارتباط با سرور برقرار نشد."})});
+
+  function start(a){
+    auth=a;show("appBox");
+    var info=a.admin?"ورود مدیر (رایگان)":("اشتراک فعال تا "+new Date(a.expires).toLocaleDateString("fa-IR")+" · "+(a.name||""));
+    $("who").textContent=info;$("logout").hidden=!!a.admin;
+    api("/symbols").then(function(r){var syms=r.j.symbols||[];
+      if(!syms.length){$("chart").innerHTML='<div class="callout">داده‌ی نمودار هنوز آماده نیست؛ بعد از اولین اجرای جمع‌آوری داده دوباره سر بزنید.</div>';return}
+      app=KTV.mount($("chart"),{symbols:syms,initial:syms[0].key,prices:function(){return prices},
+        load:function(key){return api("/chart?key="+encodeURIComponent(key),{headers:hdr(a)}).then(function(r){
+          if(r.s===401){auth=null;try{localStorage.removeItem("kt")}catch(e){}authUI();throw 0}
+          var src=r.j.tf||{};src.m5=r.j.m5||[];return src})}});
+      pull();setInterval(function(){if(!document.hidden)pull()},4000)});
+  }
+  function pull(){fetch(W+"/prices",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.prices||!app)return;prices=j.prices;var p=prices[app.state.key];
+    if(p&&j.ts&&Date.now()-j.ts<180000)app.setLive(p.toman,j.ts);else app.renderWatch()}).catch(function(){})}
+  $("logout").addEventListener("click",function(){var t=userTok();if(t)api("/auth/logout",{method:"POST",headers:hdr({token:t})});try{localStorage.removeItem("kt")}catch(e){}location.reload()});
 })();

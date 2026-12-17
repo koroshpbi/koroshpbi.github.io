@@ -2,6 +2,8 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev https://api.github.com https://api.counterapi.dev https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
 <title>مدیریت نمونه‌کارها</title>
 <style>
 :root{--bg:#fbf6ea;--card:#fffdf7;--ink:#2a2112;--mut:#7a6a49;--gold:#b8892b;--line:#eadfc4}
@@ -16,7 +18,9 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 18px;background:var(
 [hidden]{display:none!important}
 </style></head><body><div class="w">
 <div class="box"><h1>🔒 مدیریت نمونه‌کارها</h1>
-<label>توکن گیت‌هاب (فقط روی همین دستگاه ذخیره می‌شود؛ باید اجازه‌ی Contents: Read and write داشته باشد)</label><input id="tok" type="password" autocomplete="off">
+<label>توکن گیت‌هاب (فقط روی همین دستگاه ذخیره می‌شود؛ باید اجازه‌ی Contents: Read and write داشته باشد)</label><input id="tok" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
+<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input id="rem" type="checkbox" style="width:auto"> مرا در همین دستگاه به‌خاطر بسپار (فقط روی دستگاه شخصی)</label>
+<button id="out" type="button" style="background:#777;color:#fff;margin-top:8px">خروج و پاک‌کردن توکن</button>
 <label>نام کاربری گیت‌هاب</label><input id="own"><label>نام ریپو</label><input id="rep"></div>
 <div class="box"><h1>افزودن کار جدید</h1>
 <label>اسم کار</label><input id="n">
@@ -26,15 +30,21 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 18px;background:var(
 <label>عکس‌ها (می‌توانید چند عکس انتخاب کنید)</label><input id="f" type="file" accept="image/*" multiple>
 <button id="add">ثبت کار</button><div id="st"></div></div>
 <div class="box"><h1>📊 آمار سایت</h1><div id="stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:14px"></div><button id="stref">به‌روزرسانی آمار</button></div>
+<div class="box"><h1>اشتراک نمودار</h1><p style="margin:0 0 8px"><a href="/charts/" style="color:var(--gold)">رفتن به نمودار (ورود خودکار مدیر)</a></p>
+<h3 style="margin:10px 0 4px;font-size:15px">درخواست‌های در انتظار</h3><div id="subReq">—</div>
+<h3 style="margin:12px 0 4px;font-size:15px">مشترکان</h3><div id="subUsers">—</div>
+<button id="subRef" type="button">به‌روزرسانی</button><div id="subSt" style="color:var(--gold);font-size:14px"></div></div>
 <div class="box"><h1>کارهای ثبت‌شده</h1><div id="list"></div><button id="ref">نمایش لیست</button></div>
 </div>
+<script src="/assets/config.js"></script>
 <script>
+try{if(window.top!==window.self){document.documentElement.style.display="none"}}catch(e){document.documentElement.style.display="none"}
 const $=id=>document.getElementById(id);
 const host=location.hostname;
 $("own").value=host.endsWith("github.io")?host.split(".")[0]:"";
 const parts=location.pathname.split("/").filter(Boolean);
 $("rep").value=parts.length>1?parts[0]:(host.endsWith("github.io")?host:"");
-try{$("tok").value=localStorage.getItem("gt")||""}catch(e){}
+try{$("tok").value=sessionStorage.getItem("gt")||localStorage.getItem("gt")||"";$("rem").checked=!!localStorage.getItem("gt")}catch(e){}
 const say=s=>{$("st").textContent=s};
 const tokv=()=>$("tok").value.replace(/[\s\u200b-\u200f\u202a-\u202e\ufeff]+/g,"");
 const H=()=>({Authorization:"Bearer "+tokv(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
@@ -48,7 +58,9 @@ function explain(e){
   if(m==="READ")return "خواندن عکس ممکن نشد؛ دوباره انتخابش کنید.";
   return m||"خطای ناشناخته";
 }
+const SAFE=/^[A-Za-z0-9_.-]{1,100}$/;
 async function api(p,m,b){
+  if(!SAFE.test($("own").value.trim())||!SAFE.test($("rep").value.trim()))throw new Error("نام کاربری یا نام ریپو معتبر نیست");
   const r=await fetch(`https://api.github.com/repos/${$("own").value.trim()}/${$("rep").value.trim()}/contents/${p}`,{method:m||"GET",headers:H(),cache:"no-store",body:b?JSON.stringify(b):undefined});
   if(r.status===404&&(!m||m==="GET"))return null;
   if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));
@@ -114,6 +126,7 @@ function sync(){
 }
 $("c").onchange=sync;sync();
 $("ref").onclick=refresh;
+$("out").onclick=()=>{try{sessionStorage.removeItem("gt");localStorage.removeItem("gt")}catch(e){}$("tok").value="";$("rem").checked=false;say("توکن پاک شد ✓")};
 $("add").onclick=async()=>{
   const n=$("n").value.trim(),w=parseFloat($("w").value),files=[...$("f").files];
   const KEYC=["emami","bahar","nim","rob","gerami"];
@@ -124,7 +137,7 @@ $("add").onclick=async()=>{
     $("tok").value=tokv();
     say("بررسی توکن…");
     await getWorks();                                  // اگر توکن اشتباه باشد همین‌جا و قبل از بارگذاری عکس‌ها خطا می‌دهد
-    try{localStorage.setItem("gt",tokv())}catch(e){}
+    try{sessionStorage.setItem("gt",tokv());if($("rem").checked)localStorage.setItem("gt",tokv());else localStorage.removeItem("gt")}catch(e){}
     const id=Date.now().toString(36),imgs=[],thumbs=[];
     for(let k=0;k<files.length;k++){
       say("آماده‌سازی عکس "+(k+1)+" از "+files.length+"…");
@@ -162,5 +175,35 @@ async function stats(){
   $("stats").innerHTML=items.map((x,i)=>`<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px"><b>${v[i]==null?"—":v[i].toLocaleString("fa-IR")}</b><br><span style="color:var(--mut);font-size:12px">${x[0]}</span></div>`).join("");
 }
 $("stref").onclick=stats;stats();
+
+/* ===== اشتراک نمودار (Worker) ===== */
+const WK=(typeof C!=="undefined"&&C.live)?C.live.replace(/\/$/,""):"";
+const PL={month:"ماهانه (۲۰۰ هزار)",quarter:"سه‌ماهه (۵۰۰ هزار)",year:"سالانه (۱/۵ میلیون)"};
+async function wk(path,body){
+  if(!WK)throw new Error("آدرس Worker در assets/config.js (live) تنظیم نشده است");
+  const r=await fetch(WK+path,{method:body?"POST":"GET",headers:{"Authorization":"Bearer "+tokv(),"X-Auth":"admin","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("خطا "+r.status));return j;
+}
+const esc2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=t=>new Date(t).toLocaleString("fa-IR");
+async function subs(){
+  try{
+    const a=await wk("/admin/requests"),u=await wk("/admin/users");
+    $("subReq").innerHTML=a.requests.length?a.requests.map(r=>`<div class="it" style="flex-wrap:wrap;gap:6px"><span>${esc2(r.name)} · ${esc2(r.phone)} · ${esc2(PL[r.plan]||r.plan)}<br><small>کارت ${esc2(r.card4||"—")} · ${esc2(r.paid_at||"")} · ${esc2(r.note||"")} · ${fd(r.created)}</small></span><span><button data-ap="${r.id}" style="margin:0;padding:3px 12px">تأیید</button> <button data-rj="${r.id}" style="margin:0;padding:3px 12px;background:#d62828;color:#fff">رد</button></span></div>`).join(""):"درخواستی نیست";
+    $("subUsers").innerHTML=u.users.length?u.users.map(x=>{const live=x.status==="active"&&x.expires>u.now;return `<div class="it" style="flex-wrap:wrap;gap:6px"><span>${esc2(x.name)} · ${esc2(x.phone)}<br><small>${live?"فعال تا ":"منقضی/لغو: "}${fd(x.expires)}</small></span><span><button data-ex="${x.id}" style="margin:0;padding:3px 12px">+۳۰ روز</button> <button data-rv="${x.id}" style="margin:0;padding:3px 12px;background:#777;color:#fff">لغو</button></span></div>`}).join(""):"مشترکی نیست";
+    $("subSt").textContent="";
+  }catch(e){$("subSt").textContent="خطا: "+e.message}
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ap],[data-rj],[data-ex],[data-rv]");if(!b)return;
+  try{
+    if(b.dataset.ap)await wk("/admin/approve",{id:+b.dataset.ap});
+    else if(b.dataset.rj){if(!confirm("درخواست رد شود؟"))return;await wk("/admin/reject",{id:+b.dataset.rj})}
+    else if(b.dataset.ex)await wk("/admin/extend",{id:+b.dataset.ex,days:30});
+    else if(b.dataset.rv){if(!confirm("دسترسی این مشترک لغو شود؟"))return;await wk("/admin/revoke",{id:+b.dataset.rv})}
+    $("subSt").textContent="انجام شد ✓";subs();
+  }catch(err){$("subSt").textContent="خطا: "+err.message}
+});
+$("subRef").onclick=subs;if(tokv())subs();
 if($("tok").value)refresh();
 </script></body></html>
