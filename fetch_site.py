@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-11-v11-private-charts"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-17-v12-timeline-usd"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -164,6 +164,114 @@ def pick_core(tables, prev_prices):
             continue
         found[key] = {"toman": v, "unit": rule.get("unit", "toman"), "change": it.get("change"), "time": it.get("time")}
     return found
+
+
+
+# ---------------------------------------------------------------- تایم‌لاین لحظه‌ای بالای صفحه (دلار نقدی تهران و دلار هرات)
+TL_KNOWN = [("sekkeh", r"^سکه طرح امامی$"), ("abshodeh", r"^(یک )?مثقال طلای آبشده$"), ("g18", r"^(یک )?گرم طلای 18 عیار$")]
+TIME_RX = re.compile(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")
+
+
+def timeline_rows(leaves, found):
+    """تایم‌لاین بالای صفحه را ردیف‌به‌ردیف می‌خواند: هر نام به نزدیک‌ترین قیمت هم‌ارتفاع جفت می‌شود.
+    (جدول‌های پایین صفحه برای دلار گاهی ساعت‌ها قدیمی می‌مانند، تایم‌لاین زنده است.)
+    خروجی: ({'usd': (قیمت, ساعت), 'herat': (قیمت, ساعت)}, None) یا (None, دلیل خطا)"""
+    anchors = []
+    for l in leaves:
+        t = norm(l["t"])
+        if len(t) < 30 and "دلار" in t and (("نقدی" in t and "تهران" in t) or "هرات" in t):
+            anchors.append(l)
+    if not anchors:
+        return None, "نام دلار در تایم‌لاین پیدا نشد"
+    A = min(anchors, key=lambda l: l["y"])
+    nums = []
+    for l in leaves:
+        t = re.sub(r"^[^\d-]+|[^\d]+$", "", norm(l["t"]))
+        if abs(l["y"] - A["y"]) <= 900 and l["x"] < A["x"] - 150 and re.fullmatch(r"-?\d[\d,]*(\.\d+)?", t) \
+                and len(t.replace(",", "")) >= 4:
+            nums.append((l["y"], l["x"], float(t.replace(",", ""))))
+    if len(nums) < 3:
+        return None, "قیمت‌های تایم‌لاین پیدا نشد"
+    nums.sort()
+    gaps = sorted(b[0] - a[0] for a, b in zip(nums, nums[1:]) if b[0] - a[0] > 5)
+    med = gaps[len(gaps) // 2] if gaps else 60
+    runs, run = [], [nums[0]]
+    for a, b in zip(nums, nums[1:]):
+        if b[0] - a[0] > med * 2.2:
+            runs.append(run)
+            run = []
+        run.append(b)
+    runs.append(run)
+    nums = min(runs, key=lambda r: min(abs(p[0] - A["y"]) for p in r))
+    pxmax = max(p[1] for p in nums)
+    ylo, yhi = nums[0][0] - med, nums[-1][0] + med
+    names = [l for l in leaves if ylo <= l["y"] <= yhi and l["x"] > pxmax + 120 and PERSIAN.search(norm(l["t"]))
+             and ":" not in l["t"] and 3 <= len(norm(l["t"])) <= 30]
+    # جفت‌کردن حریصانه با کمترین فاصله‌ی عمودی؛ هر قیمت فقط یک بار
+    cands = sorted((abs(n["y"] - p[0]), i, j) for i, n in enumerate(names) for j, p in enumerate(nums))
+    used_n, used_p, pairs = set(), set(), []
+    for dy, i, j in cands:
+        if dy > med * 0.5:
+            break
+        if i in used_n or j in used_p:
+            continue
+        used_n.add(i)
+        used_p.add(j)
+        pairs.append((norm(names[i]["t"]), nums[j]))
+    if len(pairs) < 3:
+        return None, f"جفت‌شدن نام و قیمت در تایم‌لاین کافی نبود ({len(pairs)} از {len(nums)} قیمت)"
+    # تأیید: سکه/آبشده/۱۸ عیار تایم‌لاین باید با جدول بخواند (گاهی به هزار تومان نوشته می‌شوند)
+    ok = 0
+    for key, rx in TL_KNOWN:
+        for name, (y, x, v) in pairs:
+            if re.search(rx, name) and key in found:
+                ref = found[key]["toman"]
+                if any(abs(v * m - ref) / ref < 0.03 for m in (1, 1000)):
+                    ok += 1
+                else:
+                    return None, f"جفت‌شدن با جدول نمی‌خواند ({key}: {v} / {ref})"
+    if ok < 2:
+        return None, f"برای تأیید جفت‌شدن، نماد مرجع کافی نبود ({ok})"
+    out = {}
+    ref_usd = (found.get("usdt") or found.get("usd") or {}).get("toman")
+    for name, (y, x, v) in pairs:
+        key = "usd" if ("نقدی" in name and "تهران" in name and "دلار" in name) else \
+              "herat" if ("هرات" in name and "دلار" in name) else None
+        if not key or key in out:
+            continue
+        if ref_usd and not 0.85 <= v / ref_usd <= 1.15:
+            continue                                       # عدد نامنطقی؛ پذیرفته نمی‌شود
+        tm = ""
+        for l in leaves:
+            t = norm(l["t"])
+            if TIME_RX.match(t) and abs(l["x"] - x) < 120 and 0 <= l["y"] - y < med:
+                tm = t
+                break
+        out[key] = (v, tm)
+    if not out:
+        return None, "قیمت دلار در تایم‌لاین نامنطقی یا پیدا نشد"
+    return out, None
+
+
+def apply_timeline(found, leaves, quiet=False):
+    """دلار نقدی تهران و دلار هرات را از تایم‌لاین (زنده) در found می‌گذارد. True اگر دلار از تایم‌لاین آمد."""
+    try:
+        rows, why = timeline_rows(leaves, found)
+    except Exception as e:
+        rows, why = None, "خطا: " + repr(e)[:100]
+    if not rows:
+        if not quiet:
+            print("  تایم‌لاین بالا خوانده نشد:", why, flush=True)
+        return False
+    for k, (v, tm) in rows.items():
+        old = (found.get(k) or {}).get("toman")
+        found[k] = {"toman": v, "unit": "toman", "change": (found.get(k) or {}).get("change") if k == "usd" else None,
+                    "time": tm}
+        if not quiet and k == "usd":
+            print(f"  دلار از تایم‌لاین بالا: {v} (جدول پایین: {old}) ساعت {tm}", flush=True)
+        if not quiet and k == "herat":
+            print(f"  دلار هرات از تایم‌لاین بالا: {v} ساعت {tm}", flush=True)
+    return "usd" in rows
 
 
 KNOWN_ROWS = [(r"^دلار آمریکا نقدی تهران$", "usd"), (r"^سکه طرح امامی$", "sekkeh"),
@@ -996,8 +1104,11 @@ def sample_prices(page, tehran, first_found, seconds):
     while time.time() < t_end:
         page.wait_for_timeout(12000)
         try:
-            tables = parse_market({**page.evaluate(JS_LIGHT)})
+            _d = page.evaluate(JS)
+            tables = parse_market({**_d})
             found = pick_core(tables, {})
+            if "g18" in found:
+                apply_timeline(found, _d.get("leaves", []), quiet=True)
         except Exception:
             continue
         n += 1
@@ -1122,14 +1233,14 @@ def live_loop(page, url, token, seconds, interval):
         t0 = time.time()
         try:
             i += 1
-            full = (i % 8 == 1)                                 # هر چند بار یک‌بار خوانش کامل برای دلار هرات
-            data = page.evaluate(JS if full else JS_LIGHT)
+            data = page.evaluate(JS)                            # هر بار خوانش کامل: تایم‌لاین زنده‌ی بالای صفحه هم لازم است
             tables = parse_market(data)
             found = pick_core(tables, prev)
-            if full and "g18" in found:
-                v, _w = herat_from_ticker(data.get("leaves", []), found)
-                herat = v or herat
-            if herat and "herat" not in found:
+            if "g18" in found:
+                apply_timeline(found, data.get("leaves", []), quiet=(i % 50 != 1))
+            if "herat" in found:
+                herat = found["herat"]["toman"]
+            elif herat:
                 found["herat"] = {"toman": herat, "unit": "toman", "change": None, "time": ""}
             found, _rej = sanity(found)
             if "g18" in found and post_live(url, token, found):
@@ -1205,6 +1316,7 @@ def open_source(p, url, prev_prices):
         print("  جدول‌ها:", [(t["title"], len(t["items"])) for t in tables], flush=True)
         if "g18" in found:
             dump_ticker(data["leaves"])
+            apply_timeline(found, data["leaves"])
             if "herat" not in found:
                 v, why = herat_from_ticker(data["leaves"], found)
                 if v:
