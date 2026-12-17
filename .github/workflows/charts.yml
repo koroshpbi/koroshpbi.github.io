@@ -38,6 +38,8 @@ jobs:
           MODE: charts
           ANALYSIS_BUDGET: "480"
           SOURCE_URL: ${{ vars.SOURCE_URL }}
+          LIVE_URL: ${{ secrets.LIVE_URL }}
+          LIVE_TOKEN: ${{ secrets.LIVE_TOKEN }}
 
       - name: Debug files
         if: always()
@@ -47,15 +49,3 @@ jobs:
           path: debug/
           retention-days: 1
           if-no-files-found: ignore
-
-      - name: Save charts for the website
-        if: always()
-        run: |
-          git config user.name "bot"
-          git config user.email "bot@users.noreply.github.com"
-          [ -d charts ] && git add charts
-          git commit -m "update charts" || echo "no changes"
-          for i in 1 2 3 4; do
-            git pull --rebase --autostash && git push && break
-            sleep 3
-          done

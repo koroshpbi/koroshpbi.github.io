@@ -39,6 +39,8 @@ jobs:
           MODE: prices
           SAMPLE_SECONDS: "60"        # چند نمونه‌ی قیمت در همین اجرا برای ساختن کندل ۵ دقیقه‌ای
           SOURCE_URL: ${{ vars.SOURCE_URL }}
+          LIVE_URL: ${{ secrets.LIVE_URL }}        # داده‌ی نمودار به Worker می‌رود، نه مخزن عمومی
+          LIVE_TOKEN: ${{ secrets.LIVE_TOKEN }}
 
       - name: Debug files
         if: always()
@@ -58,7 +60,6 @@ jobs:
           for f in prices.json market.json index.html gold-price/index.html sitemap.xml; do
             [ -f "$f" ] && git add "$f"
           done
-          [ -d charts ] && git add charts
           git commit -m "update prices" || echo "no changes"
           for i in 1 2 3 4; do
             git pull --rebase --autostash && git push && break
@@ -72,11 +73,12 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+          DAILY_STICKER_IDS: ${{ secrets.DAILY_STICKER_IDS }}   # اختیاری: شناسه‌ی استیکرها با ویرگول
 
       - name: Save Telegram state
         if: always()
         run: |
-          for f in history.csv last_post.txt; do
+          for f in history.csv last_post.txt bot_state.json; do
             [ -f "$f" ] && git add "$f"
           done
           git commit -m "telegram state" || echo "no changes"
