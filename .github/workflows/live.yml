@@ -1,0 +1,43 @@
+name: live-prices
+on:
+  schedule:
+    - cron: "*/20 * * * *"     # اگر کار قبلی تمام شده باشد دوباره شروع می‌کند؛ هم‌زمان فقط یک کار اجرا می‌شود
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-prices
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests playwright==1.48.0
+      - name: Cache browser
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.48.0-chromium
+      - run: python -m playwright install --with-deps chromium
+        if: steps.pw.outputs.cache-hit != 'true'
+      - run: python -m playwright install-deps chromium
+        if: steps.pw.outputs.cache-hit == 'true'
+
+      - name: Live feed (page stays open, prices are pushed every few seconds)
+        run: python fetch_site.py
+        env:
+          MODE: live
+          LIVE_SECONDS: "20000"
+          LIVE_INTERVAL: "6"
+          SOURCE_URL: ${{ vars.SOURCE_URL }}
+          LIVE_URL: ${{ secrets.LIVE_URL }}
+          LIVE_TOKEN: ${{ secrets.LIVE_TOKEN }}
