@@ -42,18 +42,21 @@ async function throttle(env, key, limit, windowSec) {
 }
 const ipOf = (req) => req.headers.get("CF-Connecting-IP") || "0";
 
+let adminWhy = "";                                              // علت رد شدن ورود مدیر (برای نمایش در صفحه‌ی نمودار)
 async function isAdmin(req, env) {
+  adminWhy = "";
   if (req.headers.get("X-Auth") !== "admin") return false;
-  const tok = bearer(req); if (!tok) return false;
+  const tok = bearer(req); if (!tok) { adminWhy = "no_token"; return false; }
   const h = await sha256(tok), c = adminCache.get(h);
   if (c && c > Date.now()) return true;
   try {
     const r = await fetch(`https://api.github.com/repos/${env.GH_REPO || "koroshpbi/koroshpbi.github.io"}`, {
       headers: { Authorization: "Bearer " + tok, "User-Agent": "koroshpbi-live", Accept: "application/vnd.github+json" } });
-    if (!r.ok) return false;
+    if (!r.ok) { adminWhy = "github_" + r.status; return false; }
     const j = await r.json();
     if (j && j.permissions && (j.permissions.push || j.permissions.admin)) { adminCache.set(h, Date.now() + 5 * 60 * 1000); return true; }
-  } catch (e) {}
+    adminWhy = "no_push";
+  } catch (e) { adminWhy = "github_unreachable"; }
   return false;
 }
 async function sessionUser(req, env) {
@@ -66,17 +69,46 @@ async function sessionUser(req, env) {
 }
 const ingestOk = (req, env) => !!env.INGEST_TOKEN && bearer(req) === env.INGEST_TOKEN;
 
+const M1_KEEP_DAYS = 30, M1_SEND_DAYS = 3;                     // کندل ۱ دقیقه‌ای: ۳۰ روز نگهداری، آخرین ۳ روز برای نمودار
+const tehDay = (ms) => new Date(ms + 12600000).toISOString().slice(0, 10).replace(/-/g, "");
+function mergeBars(oldB, addB) {
+  const m = new Map(); for (const b of oldB) m.set(b[0], b);
+  for (const b of addB) { const x = m.get(b[0]); m.set(b[0], x ? [b[0], x[1], Math.max(x[2], b[2]), Math.min(x[3], b[3]), b[4]] : b); }
+  return [...m.values()].sort((a, b) => a[0] - b[0]);
+}
+function aggBars(bars, ms) {
+  const out = []; let cur = null;
+  for (const b of bars) {
+    const t = Math.floor(b[0] / ms) * ms;
+    if (cur && cur[0] === t) { cur[2] = Math.max(cur[2], b[2]); cur[3] = Math.min(cur[3], b[3]); cur[4] = b[4]; }
+    else { cur = [t, b[1], b[2], b[3], b[4]]; out.push(cur); }
+  }
+  return out;
+}
+const cleanBar = (x) => {
+  if (!Array.isArray(x) || x.length < 5) return null;
+  const [t, o, h, l, c] = x.slice(0, 5).map(Number);
+  if (![t, o, h, l, c].every(Number.isFinite) || o <= 0 || h <= 0 || l <= 0 || c <= 0) return null;
+  return [Math.floor(t / 60000) * 60000, o, Math.max(h, o, c), Math.min(l, o, c), c];
+};
+
 async function chartPayload(env, key) {
   const get = async (kind) => { const r = await env.DB.prepare("SELECT data, ts FROM chartdata WHERE key=? AND kind=?").bind(key, kind).first(); return r ? { d: JSON.parse(r.data), ts: r.ts } : null; };
   const [src, own, m5] = await Promise.all([get("src"), get("own"), get("m5")]);
   const live = await env.DB.prepare("SELECT data FROM live WHERE id=1").first();
   let ref = 0; try { ref = JSON.parse(live.data)[key].toman; } catch (e) {}
   const ok = (b) => { if (!b || !b.length) return false; if (!ref) return true; const r = b[b.length - 1][4] / ref; return r > 0.6 && r < 1.6; };
+  const rows = await env.DB.prepare("SELECT data FROM chartdata WHERE key=? AND kind LIKE 'm1:%' ORDER BY kind DESC LIMIT ?").bind(key, M1_SEND_DAYS).all();
+  let m1 = [];
+  for (const r of (rows.results || []).reverse()) { try { m1 = m1.concat(JSON.parse(r.data)); } catch (e) {} }
+  if (!ok(m1)) m1 = [];
   const tf = {};
   for (const k of ["h1", "d1", "w1"]) {
     if (src && ok(src.d[k])) tf[k] = src.d[k]; else if (own && ok(own.d[k])) tf[k] = own.d[k];
   }
-  return { key, name: NAMES[key] || key, tf, m5: (m5 && m5.d.m5) || [], updated: Math.max(src ? src.ts : 0, m5 ? m5.ts : 0) };
+  let m5bars = (m5 && m5.d.m5) || [];
+  if (m1.length) m5bars = mergeBars(m5bars, aggBars(m1, 300000));      // کندل ۵ دقیقه‌ای دقیق از روی کندل‌های ۱ دقیقه‌ای
+  return { key, name: NAMES[key] || key, tf, m1, m5: m5bars, updated: Math.max(src ? src.ts : 0, m5 ? m5.ts : 0, m1.length ? m1[m1.length - 1][0] : 0) };
 }
 
 export default {
@@ -109,6 +141,31 @@ export default {
           await cache.put(key, res.clone());
         }
         const out = new Response(res.body, res); Object.entries(cors(req)).forEach(([k, v]) => out.headers.set(k, v)); return out;
+      }
+      /* ---------- کندل‌های ۱ دقیقه‌ای از ربات پخش زنده ---------- */
+      if (p === "/admin/bars" && req.method === "POST") {
+        if (!ingestOk(req, env)) return json({ error: "unauthorized" }, req, 401);
+        const b = await body(req, 600000); let n = 0;
+        let livePx = {}; try { livePx = JSON.parse((await env.DB.prepare("SELECT data FROM live WHERE id=1").first()).data); } catch (e) {}
+        for (const [key, arr] of Object.entries(b.bars || {}).slice(0, 20)) {
+          if (!/^[a-z0-9_]{1,20}$/.test(key) || !Array.isArray(arr)) continue;
+          const ref = livePx[key] && livePx[key].toman, byDay = {};
+          for (const x of arr.slice(-600)) {
+            const c = cleanBar(x);
+            if (!c || (ref && (c[2] / ref > 1.6 || c[3] / ref < 0.6))) continue;      // کندل با قیمت نامنطقی ذخیره نمی‌شود
+            (byDay[tehDay(c[0])] = byDay[tehDay(c[0])] || []).push(c);
+          }
+          for (const [day, add] of Object.entries(byDay)) {
+            const kind = "m1:" + day;
+            const r = await env.DB.prepare("SELECT data FROM chartdata WHERE key=? AND kind=?").bind(key, kind).first();
+            let old = []; try { old = r ? JSON.parse(r.data) : []; } catch (e) {}
+            await env.DB.prepare("INSERT INTO chartdata(key,kind,data,ts) VALUES(?,?,?,?) ON CONFLICT(key,kind) DO UPDATE SET data=excluded.data, ts=excluded.ts")
+              .bind(key, kind, JSON.stringify(mergeBars(old, add)), Date.now()).run();
+            n += add.length;
+          }
+        }
+        if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM chartdata WHERE kind LIKE 'm1:%' AND kind < ?").bind("m1:" + tehDay(Date.now() - M1_KEEP_DAYS * 86400000)).run();
+        return json({ ok: true, n }, req);
       }
       /* ---------- داده‌ی نمودار از ربات ---------- */
       if (p === "/admin/data") {
@@ -162,6 +219,7 @@ export default {
       }
       if (p === "/access" && req.method === "GET") {
         if (await isAdmin(req, env)) return json({ mode: "admin" }, req);
+        if (adminWhy) return json({ mode: "none", why: adminWhy }, req, 401);
         const u = await sessionUser(req, env);
         return u ? json({ mode: "user", name: u.name, expires: u.expires }, req) : json({ mode: "none" }, req, 401);
       }

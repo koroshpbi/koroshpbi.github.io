@@ -1,0 +1,142 @@
+/* ============================================================
+   lux2.css — مرحله‌ی ۲: تبلیغات متحرک، ویترین، «مغازه را پیدا کنید»
+   بعد از luxe.css بارگذاری می‌شود. به قیمت‌ها و داده‌ها دست نمی‌زند.
+   ============================================================ */
+.lc{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+
+/* ---------- نوار شعارِ متحرک ---------- */
+.lx-marq{position:relative;overflow:hidden;border-block:1px solid rgba(217,180,90,.28);
+  background:linear-gradient(90deg,rgba(217,180,90,.14),rgba(217,180,90,.05) 50%,rgba(217,180,90,.14));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lx-marq-track{display:flex;width:max-content;animation:lx-marq 38s linear infinite}
+.lx-marq:hover .lx-marq-track{animation-play-state:paused}
+.lx-marq-grp{display:flex;align-items:center;flex:none}
+.lx-marq-grp span{display:inline-flex;align-items:center;gap:10px;padding:11px 26px;font-weight:800;font-size:14.5px;white-space:nowrap;color:var(--ink)}
+.lx-marq-grp span::after{content:"◆";color:var(--gold);font-size:10px;margin-inline-start:26px;opacity:.9}
+.lx-marq-grp b{color:var(--gold)}
+@keyframes lx-marq{to{transform:translateX(50%)}}   /* RTL: حرکت از چپ به راست */
+html[dir="ltr"] .lx-marq-track{animation-direction:reverse}
+
+/* ---------- اسلایدر تبلیغاتی ---------- */
+.lx-promo{max-width:1120px;margin:26px auto 6px;padding:0 16px}
+.lx-promo .swiper{border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px rgba(217,180,90,.38),var(--lx-lift)}
+.pr-slide{position:relative;min-height:330px;display:flex;align-items:center;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 140% at 90% 0%,#3a2a0a 0%,#171109 48%,#0b0905 100%);color:#f6ecd3}
+.pr-slide.s2{background:radial-gradient(120% 140% at 90% 0%,#41290c 0%,#1a1008 50%,#0b0905 100%)}
+.pr-slide.s3{background:radial-gradient(120% 140% at 90% 0%,#2f3a14 0%,#13160a 50%,#0a0b05 100%)}
+.pr-slide.s4{background:radial-gradient(120% 140% at 90% 0%,#3a1f1a 0%,#170d0a 50%,#0b0705 100%)}
+.pr-slide::before{content:"";position:absolute;inset:-40%;z-index:-1;opacity:.55;
+  background:conic-gradient(from 0deg at 30% 50%,transparent 0 12%,rgba(217,180,90,.22) 18%,transparent 26% 52%,rgba(217,180,90,.16) 60%,transparent 70%);
+  animation:lx-spin 26s linear infinite}
+@keyframes lx-spin{to{transform:rotate(360deg)}}
+.pr-slide::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 80% at 15% 100%,rgba(217,180,90,.18),transparent 60%)}
+.pr-in{width:100%;display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center;padding:38px 46px}
+.pr-k{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:800;color:#f3d68a;
+  background:rgba(217,180,90,.14);border:1px solid rgba(217,180,90,.45)}
+.pr-slide h3{margin:14px 0 8px;font-size:clamp(25px,4.2vw,42px);line-height:1.45;font-weight:900;
+  background:linear-gradient(100deg,#fff6dc 0%,#f2cf79 38%,#fff2c6 60%,#d9b45a 100%);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lx-shine 7s linear infinite}
+.pr-slide p{margin:0 0 20px;max-width:520px;color:#e7dcc0;font-size:clamp(14px,1.9vw,16.5px);line-height:2.05}
+.pr-cta{display:flex;flex-wrap:wrap;gap:10px}
+.pr-cta .btn.b3{background:rgba(255,255,255,.07);color:#f6ecd3;border:1px solid rgba(217,180,90,.5);box-shadow:none}
+.pr-cta .btn.b3:hover{background:var(--gg);color:#2a1d05;border-color:transparent}
+.pr-art{position:relative;display:grid;place-items:center;min-height:210px}
+.pr-ring{position:absolute;border-radius:50%;border:1px solid rgba(217,180,90,.5)}
+.pr-ring.r1{width:210px;height:210px;animation:lx-pulse 3.6s ease-out infinite}
+.pr-ring.r2{width:210px;height:210px;animation:lx-pulse 3.6s ease-out 1.2s infinite}
+.pr-ring.r3{width:210px;height:210px;animation:lx-pulse 3.6s ease-out 2.4s infinite}
+@keyframes lx-pulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.pr-orb{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;color:#2a1d05;
+  background:conic-gradient(from 210deg,#fff2c0,#e6c164,#b88a2e,#f4d98c,#fff2c0);box-shadow:0 20px 60px -18px rgba(217,180,90,.85),inset 0 0 0 3px rgba(255,255,255,.25)}
+.pr-orb .lc{width:58px;height:58px;stroke-width:1.5}
+.pr-chip{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:rgba(12,10,6,.72);border:1px solid rgba(217,180,90,.5);color:#f3d68a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pr-chip.c1{top:6px;inset-inline-start:-6px}.pr-chip.c2{bottom:8px;inset-inline-end:-6px}
+.pr-nav{position:absolute;inset-block-end:16px;inset-inline-end:22px;z-index:5;display:flex;align-items:center;gap:10px}
+.pr-nav button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#f3d68a;
+  background:rgba(12,10,6,.6);border:1px solid rgba(217,180,90,.5);transition:background .25s,color .25s,transform .25s var(--lx-ease)}
+.pr-nav button:hover{background:var(--gg);color:#2a1d05;transform:scale(1.07)}
+.pr-nav .lc{width:20px;height:20px}
+.lx-promo .swiper-pagination{position:absolute;inset-block-end:28px;inset-inline-start:46px;inset-inline-end:auto;width:auto;z-index:5;text-align:start;line-height:0}
+.lx-promo .swiper-pagination-bullet{width:8px;height:8px;margin:0 4px;background:rgba(243,214,138,.45);opacity:1;transition:width .35s var(--lx-ease),background .3s}
+.lx-promo .swiper-pagination-bullet-active{width:30px;border-radius:99px;background:var(--gg)}
+.pr-bar{position:absolute;inset:auto 0 0 0;height:3px;z-index:6;background:rgba(217,180,90,.12)}
+.pr-bar i{display:block;height:100%;width:100%;transform-origin:100% 50%;transform:scaleX(0);background:var(--gg)}
+@media(max-width:760px){
+  .lx-promo{padding:0 12px;margin-top:20px}
+  .pr-slide{min-height:420px;align-items:flex-start}
+  .pr-in{grid-template-columns:1fr;padding:26px 22px 76px;gap:6px}
+  .pr-art{order:-1;min-height:150px;justify-self:start}
+  .pr-orb{width:92px;height:92px}.pr-orb .lc{width:40px;height:40px}
+  .pr-ring.r1,.pr-ring.r2,.pr-ring.r3{width:150px;height:150px}
+  .pr-chip{display:none}
+  .pr-nav{inset-inline-end:16px;inset-block-end:14px}
+  .lx-promo .swiper-pagination{inset-inline-start:22px;inset-block-end:26px}
+}
+
+/* ---------- ویترین محصولات ---------- */
+.lx-vit{max-width:1120px;margin:0 auto;padding:36px 16px 6px}
+.lx-vit[hidden]{display:none}
+.vit-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.vit-nav{display:flex;gap:8px;margin-bottom:12px}
+.vit-nav button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--gold);
+  background:var(--glass);border:1px solid rgba(217,180,90,.45);transition:background .25s,color .25s,opacity .25s}
+.vit-nav button:hover{background:var(--gg);color:var(--on-gold)}
+.vit-nav button.swiper-button-disabled{opacity:.35;pointer-events:none}
+.vit-nav .lc{width:19px;height:19px}
+.lx-vit .swiper{padding:6px 2px 14px}
+.lx-vit .swiper-slide{height:auto;width:min(260px,72vw)}
+.lx-vit .swiper-slide .card{height:100%;cursor:pointer}
+.lx-vit .swiper-slide .card .ord{pointer-events:none}
+.vit-hint{margin:2px 0 0;color:var(--mut);font-size:13px}
+
+/* ---------- مغازه را پیدا کنید ---------- */
+.lx-find{max-width:1120px;margin:40px auto 10px;padding:0 16px}
+.find-box{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:38px 44px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;
+  background:radial-gradient(110% 150% at 100% 0%,#3d2c0b 0%,#17110a 52%,#0b0905 100%);color:#f6ecd3;box-shadow:0 0 0 1px rgba(217,180,90,.4),var(--lx-lift)}
+.find-box::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(217,180,90,.05) 22px 23px)}
+.find-k{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#f3d68a}
+.find-box h2{margin:10px 0 8px;font-size:clamp(24px,3.8vw,38px);line-height:1.5;font-weight:900;color:#fff4d4}
+.find-box h2::after{display:none}
+.find-box p{margin:0 0 6px;color:#e7dcc0;line-height:2.05}
+.find-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 22px;font-weight:700;font-size:14.5px;color:#f3d68a}
+.find-meta span{display:inline-flex;align-items:center;gap:8px}
+.find-cta{display:flex;flex-wrap:wrap;gap:10px}
+.find-cta .btn.b2{background:rgba(255,255,255,.07);color:#f6ecd3;border:1px solid rgba(217,180,90,.5)}
+.find-cta .btn.b2:hover{background:var(--gg);color:#2a1d05;border-color:transparent}
+.find-art{position:relative;min-height:220px;display:grid;place-items:center}
+.find-radar{position:absolute;width:230px;height:230px;border-radius:50%;border:1px solid rgba(217,180,90,.45);animation:lx-pulse 3.4s ease-out infinite}
+.find-radar.b{animation-delay:1.13s}.find-radar.c{animation-delay:2.26s}
+.find-pin{position:relative;width:96px;height:96px;border-radius:50% 50% 50% 8%;transform:rotate(-45deg);display:grid;place-items:center;
+  background:conic-gradient(from 200deg,#fff2c0,#e6c164,#b88a2e,#f4d98c,#fff2c0);box-shadow:0 22px 50px -14px rgba(217,180,90,.9)}
+.find-pin .lc{transform:rotate(45deg);width:42px;height:42px;color:#2a1d05;stroke-width:1.7}
+.find-shadow{position:absolute;bottom:34px;width:70px;height:14px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(7px)}
+@media(max-width:760px){.find-box{grid-template-columns:1fr;padding:28px 22px}.find-art{order:-1;min-height:150px;justify-self:start}.find-radar{width:160px;height:160px}.find-pin{width:72px;height:72px}.find-pin .lc{width:32px;height:32px}}
+
+/* ---------- دکمه‌ی شناور «طلای خود را بفروشید» (دسکتاپ) ---------- */
+.lx-sell{position:fixed;inset-inline-end:18px;bottom:22px;z-index:44;display:none;align-items:center;gap:10px;padding:12px 20px 12px 16px;border-radius:999px;
+  font-weight:900;font-size:14.5px;color:var(--on-gold);background:var(--gg);box-shadow:0 18px 40px -14px rgba(184,138,46,.95),0 0 0 1px rgba(255,255,255,.25) inset;
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .4s var(--lx-ease),transform .4s var(--lx-ease)}
+.lx-sell.on{opacity:1;transform:none;pointer-events:auto}
+.lx-sell::before{content:"";position:absolute;inset:-6px;border-radius:inherit;border:1px solid rgba(217,180,90,.7);animation:lx-pulse 2.8s ease-out infinite}
+.lx-sell .lc{width:20px;height:20px}
+@media(min-width:761px){.lx-sell{display:inline-flex}}
+
+/* ---------- حرکت ---------- */
+.lx-mag{will-change:transform}
+@media (prefers-reduced-motion:reduce){
+  .lx-marq-track,.pr-slide::before,.pr-ring,.find-radar,.lx-sell::before,.pr-slide h3{animation:none!important}
+  .lx-marq-track{transform:none}
+}
+@media print{.lx-marq,.lx-promo,.lx-vit,.lx-sell{display:none!important}}
+
+/* هم‌ارتفاع‌شدن اسلایدها (جلوگیری از نوار تیره‌ی پایین اسلاید کوتاه‌تر) */
+.lx-promo .swiper-wrapper{align-items:stretch}
+.lx-promo .swiper-slide{height:auto}
+.pr-slide{height:auto}
+
+/* ---------- لینک «مشاهده جزئیات» روی کارت محصول ---------- */
+.card .det{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;padding:6px;font-weight:700;font-size:13px;color:var(--gold);transition:gap .25s var(--lx-ease)}
+.card .det:hover{gap:10px;text-decoration:underline;text-underline-offset:4px}

@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-17-v13-timeline-by-value"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-17-v14-m1-candles"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -1216,11 +1216,47 @@ def post_live(url, token, found, tries=2):
     return False
 
 
+def m1_update(bars1, pending, found, now_ms):
+    """قیمت‌های همین لحظه را در کندل ۱ دقیقه‌ی در حال ساخت می‌ریزد؛ کندل دقیقه‌ی قبل به صف ارسال می‌رود."""
+    t0 = int(now_ms) // 60000 * 60000
+    for k, v in found.items():
+        if k not in CHART_NAMES:
+            continue
+        pr = v.get("toman")
+        if not isinstance(pr, (int, float)) or pr <= 0:
+            continue
+        cur = bars1.get(k)
+        if cur and cur[0] == t0:
+            cur[2], cur[3], cur[4] = max(cur[2], pr), min(cur[3], pr), pr
+        else:
+            if cur:
+                pending.setdefault(k, []).append(cur)
+                del pending[k][:-400]                              # سقف صف اگر Worker مدتی در دسترس نبود
+            o = cur[4] if cur else pr
+            bars1[k] = [t0, o, max(o, pr), min(o, pr), pr]
+
+
+def post_bars(url, token, pending):
+    """کندل‌های ۱ دقیقه‌ی بسته‌شده را یک‌جا به Worker می‌فرستد. True اگر ذخیره شد."""
+    if not pending:
+        return True
+    try:
+        r = requests.post(url.rstrip("/") + "/admin/bars", json={"bars": pending}, timeout=20,
+                          headers={"Authorization": "Bearer " + token})
+        if r.ok:
+            return True
+        print("  bars:", r.status_code, r.text[:100], flush=True)
+    except Exception as e:
+        print("  bars خطا:", repr(e)[:100], flush=True)
+    return False
+
+
 def live_loop(page, url, token, seconds, interval):
     """صفحه‌ی منبع را باز نگه می‌دارد (خودش از سوکت قیمت زنده می‌گیرد) و هر چند ثانیه قیمت‌ها را به Worker می‌فرستد."""
     t_end = time.time() + seconds
     herat, ok_n, bad_n, last_reload, i = None, 0, 0, time.time(), 0
     prev = jload("prices.json", {})
+    bars1, pending, last_flush = {}, {}, time.time()
     while time.time() < t_end:
         t0 = time.time()
         try:
@@ -1238,8 +1274,13 @@ def live_loop(page, url, token, seconds, interval):
             if "g18" in found and post_live(url, token, found):
                 ok_n += 1
                 bad_n = 0
+                m1_update(bars1, pending, found, time.time() * 1000)      # کندل ۱ دقیقه‌ای برای نمودار
             else:
                 bad_n += 1
+            if pending and time.time() - last_flush >= 20:
+                if post_bars(url, token, pending):
+                    pending.clear()
+                last_flush = time.time()
         except Exception as e:
             bad_n += 1
             print("  خطا در خوانش:", repr(e)[:120], flush=True)
@@ -1256,6 +1297,9 @@ def live_loop(page, url, token, seconds, interval):
         if i % 50 == 0:
             print(f"  live: {ok_n} ارسال موفق", flush=True)
         time.sleep(max(0.5, interval - (time.time() - t0)))
+    for k, cur in bars1.items():                                  # کندل نیمه‌کاره‌ی آخر هم ذخیره شود (Worker ادغام می‌کند)
+        pending.setdefault(k, []).append(cur)
+    post_bars(url, token, pending)
     return ok_n, True
 
 

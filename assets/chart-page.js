@@ -16,11 +16,14 @@
   (function boot(){
     var at=adminTok();
     var tryUser=function(){var ut=userTok();if(!ut)return authUI();api("/access",{headers:hdr({token:ut})}).then(function(r){if(r.j.mode==="user")start({token:ut,name:r.j.name,expires:r.j.expires});else{try{localStorage.removeItem("kt")}catch(e){}authUI()}}).catch(authUI)};
-    if(at)api("/access",{headers:hdr({admin:1,token:at})}).then(function(r){if(r.j.mode==="admin")start({admin:true,token:at});else tryUser()}).catch(tryUser);else tryUser();
+    var WHY={no_push:"این توکن به مخزن اجازه‌ی نوشتن ندارد (توکن کلاسیک با دسترسی repo یا توکن جدید با Contents: Read and write لازم است).",github_401:"گیت‌هاب توکن را نپذیرفت؛ منقضی یا اشتباه است.",github_403:"گیت‌هاب توکن را رد کرد (محدودیت یا دسترسی).",github_404:"توکن به این مخزن دسترسی ندارد.",github_unreachable:"Worker به گیت‌هاب وصل نشد؛ کمی بعد دوباره امتحان کنید.",no_token:"توکن مدیر ذخیره نشده است."};
+    var adminFail=function(m){window.__adminMsg=m;tryUser()};
+    if(at)api("/access",{headers:hdr({admin:1,token:at})}).then(function(r){if(r.j.mode==="admin")start({admin:true,token:at});else adminFail("ورود مدیر ناموفق: "+(WHY[r.j.why]||"توکن پذیرفته نشد."))}).catch(function(){adminFail("ورود مدیر ناموفق: ارتباط با Worker برقرار نشد (سایت باید از آدرس https://koroshpbi.github.io باز شود).")});else tryUser();
   })();
 
   function authUI(){
     show("authBox");
+    if(window.__adminMsg&&$("lMsg"))$("lMsg").textContent=window.__adminMsg;
     api("/plans").then(function(r){var P=r.j.plans||[],card=r.j.card||{},h="";
       P.forEach(function(p){h+='<button type="button" class="plan" data-p="'+p.id+'"><b>'+p.title+'</b><span class="pr">'+fa(p.price)+' تومان</span><small>'+fa(p.days)+' روز دسترسی کامل</small></button>'});
       $("plans").innerHTML=h;
@@ -52,7 +55,7 @@
       app=KTV.mount($("chart"),{symbols:syms,initial:syms[0].key,prices:function(){return prices},
         load:function(key){return api("/chart?key="+encodeURIComponent(key),{headers:hdr(a)}).then(function(r){
           if(r.s===401){auth=null;try{localStorage.removeItem("kt")}catch(e){}authUI();throw 0}
-          var src=r.j.tf||{};src.m5=r.j.m5||[];return src})}});
+          var src=r.j.tf||{};src.m5=r.j.m5||[];src.m1=r.j.m1||[];return src})}});
       pull();setInterval(function(){if(!document.hidden)pull()},4000)});
   }
   function pull(){fetch(W+"/prices",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){

@@ -1,8 +1,10 @@
 /* نمودار حرفه‌ای جواهری کورش — محیط شبیه TradingView برای نمادهای بازار ایران
-   بدون وابستگی خارجی (Canvas). تایم‌فریم: ۱۵ و ۳۰ دقیقه، ۱ و ۴ ساعت، روزانه، هفتگی، ماهانه */
+   بدون وابستگی خارجی (Canvas). تایم‌فریم: ۱ و ۵ و ۱۵ و ۳۰ دقیقه، ۱ و ۴ ساعت، روزانه، هفتگی، ماهانه */
 (function(){
 "use strict";
 var TFS=[
+ {id:"m1",l:"1m",t:"۱ دقیقه",ms:60000,src:"m1"},
+ {id:"m5",l:"5m",t:"۵ دقیقه",ms:300000,src:"m5"},
  {id:"m15",l:"15m",t:"۱۵ دقیقه",ms:900000,src:"m5",agg:3},
  {id:"m30",l:"30m",t:"۳۰ دقیقه",ms:1800000,src:"m5",agg:6},
  {id:"h1",l:"1H",t:"۱ ساعت",ms:3600000,src:"h1"},
@@ -65,7 +67,7 @@ var NPTS={trend:2,ray:2,ext:2,hline:1,hray:1,vline:1,channel:3,fib:2,rect:2,elli
 
 function mount(root,opt){
   var S={tf:"h1",type:"candle",ind:{},tool:"cursor",magnet:false,hide:false,scale:"auto",key:null,name:"",src:{},bars:[],raw:[],
-    from:0,barW:9,mouse:null,drag:null,pinch:null,draws:[],undo:[],redo:[],sel:-1,temp:null,live:null,alerts:[],dpr:window.devicePixelRatio||1,W:0,H:0,panes:[],watch:true,last:{}};
+    from:0,barW:9,mouse:null,drag:null,pinch:null,draws:[],undo:[],redo:[],sel:-1,temp:null,live:null,alerts:[],dpr:window.devicePixelRatio||1,W:0,H:0,panes:[],watch:(typeof innerWidth!=="number"||innerWidth>820),last:{}};
   try{var sv=JSON.parse(localStorage.getItem("tv-settings")||"{}");if(sv.tf)S.tf=sv.tf;if(sv.type)S.type=sv.type;if(sv.ind)S.ind=sv.ind;if(sv.scale)S.scale=sv.scale;if(sv.magnet)S.magnet=true}catch(e){}
   function saveSet(){try{localStorage.setItem("tv-settings",JSON.stringify({tf:S.tf,type:S.type,ind:S.ind,scale:S.scale,magnet:S.magnet,key:S.key}))}catch(e){}}
   root.classList.add("tv");root.tabIndex=0;

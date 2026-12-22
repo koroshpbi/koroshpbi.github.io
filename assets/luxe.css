@@ -1,0 +1,215 @@
+/* ============================================================
+   luxe.css — لایه‌ی ارتقای ظاهر و تجربه‌ی کاربری (مرحله‌ی ۱)
+   فقط ظاهر؛ هیچ منطق قیمت یا داده‌ای را تغییر نمی‌دهد.
+   بعد از theme.css بارگذاری می‌شود؛ حذف این فایل سایت را به حالت قبل برمی‌گرداند.
+   ============================================================ */
+:root{
+  --lx-ease:cubic-bezier(.22,.61,.36,1);
+  --lx-line-gold:linear-gradient(90deg,transparent,rgba(217,180,90,.75),transparent);
+  --lx-ring:0 0 0 1px rgba(217,180,90,.34);
+  --lx-lift:0 22px 44px -26px rgba(122,84,16,.55);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lx-lift:0 26px 50px -28px rgba(0,0,0,.9)}}
+:root[data-theme="dark"]{--lx-lift:0 26px 50px -28px rgba(0,0,0,.9)}
+
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%}
+a,button,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+/* ---------- نوار پیشرفت اسکرول و دکمه‌ی بازگشت به بالا ---------- */
+.lx-prog{position:fixed;inset:0 0 auto 0;height:2px;z-index:120;pointer-events:none;background:transparent}
+.lx-prog i{display:block;height:100%;width:100%;transform-origin:100% 50%;transform:scaleX(0);background:var(--gg)}
+.lx-top{position:fixed;inset-inline-start:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;padding:0;cursor:pointer;color:var(--gold);background:var(--glass);border:1px solid rgba(217,180,90,.4);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--lx-lift);
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s var(--lx-ease),transform .3s var(--lx-ease)}
+.lx-top.on{opacity:1;transform:none;pointer-events:auto}
+.lx-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:761px){.lx-top{bottom:24px}}
+
+/* ---------- هدر و منو ---------- */
+.brand svg{border-radius:12px}
+.menu a{transition:background .25s var(--lx-ease),color .25s var(--lx-ease),transform .25s var(--lx-ease)}
+.menu a:not([aria-current="page"]):hover{background:rgba(217,180,90,.16);color:var(--ink);transform:translateY(-1px)}
+.theme{transition:transform .35s var(--lx-ease),background .25s}
+.theme:hover{transform:rotate(25deg)}
+
+/* دکمه‌ی همبرگری + کشوی منو (فقط وقتی جاوااسکریپت فعال است) */
+.lx-burger{display:none;width:42px;height:42px;border-radius:50%;place-items:center;padding:0;cursor:pointer;flex:none;color:var(--gold);
+  background:var(--glass);border:1px solid var(--line);margin-inline-start:auto}
+.lx-burger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.lx-drawer{position:fixed;inset:0;z-index:150;display:flex;justify-content:flex-start;opacity:0;visibility:hidden;transition:opacity .3s var(--lx-ease),visibility .3s}
+.lx-drawer.on{opacity:1;visibility:visible}
+.lx-drawer .bg{position:absolute;inset:0;background:rgba(6,5,3,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lx-drawer .pn{position:relative;width:min(86vw,340px);height:100%;background:var(--card);border-inline-start:1px solid rgba(217,180,90,.35);
+  padding:calc(18px + env(safe-area-inset-top,0px)) 20px 24px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;
+  transform:translateX(100%);transition:transform .38s var(--lx-ease);box-shadow:var(--lx-lift)}
+.lx-drawer.on .pn{transform:none}
+.lx-drawer .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:14px;border-bottom:1px solid var(--line);font-weight:800}
+.lx-drawer .hd small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}
+.lx-drawer .x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--line);font-size:18px}
+.lx-drawer nav a{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-radius:14px;font-weight:700;font-size:15.5px;color:var(--ink);transition:background .2s}
+.lx-drawer nav a::after{content:"‹";color:var(--gold);font-size:20px;line-height:1}
+.lx-drawer nav a:hover{background:rgba(217,180,90,.14)}
+.lx-drawer nav a[aria-current="page"]{background:var(--gg);color:var(--on-gold)}
+.lx-drawer nav a[aria-current="page"]::after{color:var(--on-gold)}
+.lx-drawer .ft{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.9}
+.lx-drawer .ft a{color:var(--gold);font-weight:700}
+html.lx-lock{overflow:hidden}
+@media(max-width:760px){
+  html.lx .topbar .menu{display:none}
+  html.lx .lx-burger{display:grid}
+  html.lx .topbar{flex-wrap:nowrap}
+  html.lx .theme{margin-inline-start:0}
+}
+
+/* ---------- هیرو ---------- */
+.hero{overflow:hidden}
+.hero .kicker{letter-spacing:.3px;border:1px solid rgba(217,180,90,.45);box-shadow:0 8px 24px -14px rgba(217,180,90,.7)}
+.hero h1 .l1{font-size:1.12em;letter-spacing:-.5px;line-height:1.35}
+.hero h1{background-size:200% auto;animation:lx-shine 9s linear infinite}
+@keyframes lx-shine{to{background-position:200% center}}
+.hero .lead{font-size:clamp(15px,2.2vw,17.5px);line-height:2.1}
+.orn{opacity:.9}
+.btn{position:relative;overflow:hidden;transition:transform .25s var(--lx-ease),box-shadow .25s var(--lx-ease),background .25s}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.b1::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(120%);transition:transform .7s var(--lx-ease)}
+.btn.b1:hover::after{transform:translateX(-120%)}
+/* دکمه‌های اینستاگرام و تلگرام: ظاهر لوکس یک‌دست به‌جای رنگ‌های برند */
+.hero .cta .btn.b3,.hero .cta .btn.b4{background:var(--glass);color:var(--ink);box-shadow:none;border:1px solid rgba(217,180,90,.5);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero .cta .btn.b3 svg,.hero .cta .btn.b4 svg{color:var(--gold)}
+.hero .cta .btn.b3:hover,.hero .cta .btn.b4:hover{background:var(--gg);color:var(--on-gold);border-color:transparent;box-shadow:0 12px 28px -14px rgba(184,138,46,.9)}
+.hero .cta .btn.b3:hover svg,.hero .cta .btn.b4:hover svg{color:var(--on-gold)}
+.trust span{transition:transform .25s var(--lx-ease),border-color .25s}
+.trust span:hover{transform:translateY(-2px);border-color:rgba(217,180,90,.55)}
+.trust svg{color:var(--gold)}
+
+/* ---------- دکمه‌های ثابت پایین موبایل ---------- */
+.dock{background:var(--glass);border:1px solid rgba(217,180,90,.3);border-radius:22px;padding:6px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--lx-lift)}
+.dock a{color:var(--ink);transition:background .2s,transform .2s var(--lx-ease)}
+.dock .c1{background:var(--gg);color:var(--on-gold)}
+.dock .c2,.dock .c3{background:transparent}
+.dock .c2 svg,.dock .c3 svg{color:var(--gold)}
+.dock a:active{transform:scale(.96)}
+
+/* ---------- عنوان بخش‌ها ---------- */
+main>section>h2{font-size:clamp(22px,3.6vw,30px);font-weight:800;margin-bottom:16px}
+main>section>h2::after{width:72px;height:3px;background:var(--gg);border-radius:3px;margin-top:9px}
+.sub{color:var(--mut)}
+
+/* ---------- جدول قیمت ---------- */
+.tw{box-shadow:var(--lx-ring),var(--lx-lift);border-color:transparent}
+.tw h3{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(217,180,90,.3)}
+.tw h3::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gold);flex:none}
+.pt{font-variant-numeric:tabular-nums}
+.pt tbody tr{transition:background .2s}
+.pt tbody tr:nth-child(even){background:rgba(217,180,90,.045)}
+.pt tbody tr:hover{background:rgba(217,180,90,.12)}
+.pt td:nth-child(2){font-weight:800;color:var(--price)}
+.chg.up,.chg.dn{display:inline-block;padding:1px 9px;border-radius:999px}
+@media(max-width:700px){.pt td,.pt th{padding:10px 10px}.chg.up,.chg.dn{padding:1px 6px;font-size:12px}}
+.chg.up{background:rgba(62,201,123,.12)}
+.chg.dn{background:rgba(255,107,107,.12)}
+.mkbar input{border-radius:14px;padding:10px 14px;transition:border-color .2s,box-shadow .2s}
+.mkbar input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,90,.2)}
+.tab{transition:background .25s var(--lx-ease),transform .2s,border-color .2s}
+.tab:not(.on):hover{border-color:var(--gold);transform:translateY(-1px)}
+
+/* ---------- کارت محصول ---------- */
+.card{box-shadow:var(--lx-ring);border-color:transparent;transition:transform .35s var(--lx-ease),box-shadow .35s var(--lx-ease)}
+.card:hover{transform:translateY(-6px);box-shadow:var(--lx-ring),var(--lx-lift)}
+.card .pic{overflow:hidden}
+.card .pic img{transition:transform .8s var(--lx-ease)}
+.card:hover .pic img{transform:scale(1.06)}
+.card .cb h3{margin:0 0 2px;font-size:16px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ord{display:block;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid rgba(217,180,90,.55);font-weight:700;font-size:14px;
+  transition:background .25s var(--lx-ease),color .25s}
+.card .ord:hover{background:var(--gg);color:var(--on-gold);border-color:transparent}
+@media(max-width:700px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .pic{aspect-ratio:4/5}
+  .card .cb{padding:10px 10px 12px}
+  .card .cb h3{font-size:14px}
+  .card .price{font-size:14.5px}
+  .card .ord{font-size:12.5px;padding:8px 6px}
+}
+
+/* ---------- کارت‌های خدمات و مزایا ---------- */
+.fcard{box-shadow:var(--lx-ring);border-color:transparent;transition:transform .35s var(--lx-ease),box-shadow .35s var(--lx-ease)}
+.fcard::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--lx-line-gold);opacity:.8}
+.fcard:hover{transform:translateY(-5px);box-shadow:var(--lx-ring),var(--lx-lift)}
+.fcard .ic{border:1px solid rgba(217,180,90,.4);transition:transform .35s var(--lx-ease)}
+.fcard:hover .ic{transform:rotate(-6deg) scale(1.06)}
+.fcard .more{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.fcard .more::after{content:"←";transition:transform .25s var(--lx-ease)}
+.fcard:hover .more::after{transform:translateX(-4px)}
+.scard{transition:transform .35s var(--lx-ease)}
+.scard:hover{transform:translateY(-4px)}
+.box{transition:box-shadow .3s var(--lx-ease),border-color .3s}
+.info .box:hover{border-color:rgba(217,180,90,.5);box-shadow:var(--lx-lift)}
+
+/* کاروسل لمسی روی موبایل (بدون کتابخانه؛ scroll-snap بومی مرورگر) */
+@media(max-width:700px){
+  #services .fgrid,#why .fgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;margin-inline:-16px;padding:6px 16px 10px;scroll-padding-inline:16px}
+  #services .fgrid::-webkit-scrollbar,#why .fgrid::-webkit-scrollbar{display:none}
+  #services .fgrid>.fcard,#why .fgrid>.fcard{flex:0 0 78%;scroll-snap-align:start}
+}
+.lx-dots{display:none;justify-content:center;gap:7px;margin-top:6px}
+@media(max-width:700px){.lx-dots{display:flex}}
+.lx-dots button{width:7px;height:7px;padding:0;border:0;border-radius:99px;cursor:pointer;background:var(--line);transition:width .3s var(--lx-ease),background .3s}
+.lx-dots button.on{width:22px;background:var(--gg)}
+
+/* ---------- سؤالات پرتکرار ---------- */
+.faq details{transition:border-color .3s,box-shadow .3s}
+.faq details[open]{border-color:rgba(217,180,90,.5);box-shadow:var(--lx-lift)}
+.faq summary{transition:color .2s}
+.faq summary:hover{color:var(--gold)}
+.faq details[open] p{animation:lx-fade .4s var(--lx-ease)}
+@keyframes lx-fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- فوتر ---------- */
+.footer-x{position:relative;margin-top:26px;background:linear-gradient(180deg,transparent,rgba(217,180,90,.07))}
+.footer-x::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:var(--lx-line-gold)}
+.foot h4{font-size:15.5px;position:relative;padding-bottom:8px;margin-bottom:10px}
+.foot h4::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:34px;height:2px;background:var(--gg);border-radius:2px}
+.foot a{transition:color .2s,transform .2s var(--lx-ease)}
+.foot a:hover{color:var(--gold);transform:translateX(-3px)}
+.copy{border-top:1px solid var(--line);padding-top:16px;margin:0 16px;max-width:1088px}
+@media(min-width:1152px){.copy{margin-inline:auto}}
+
+/* ---------- ظاهرشدن نرم هنگام اسکرول (فقط وقتی JS فعال است) ---------- */
+html.lx .lx-r{opacity:0;transform:translateY(22px);transition:opacity .8s var(--lx-ease),transform .8s var(--lx-ease);transition-delay:var(--lx-d,0s)}
+html.lx .lx-r.in{opacity:1;transform:none}
+
+@media print{.lx-prog,.lx-top,.lx-burger,.lx-drawer,.lx-dots{display:none!important}html.lx .lx-r{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html.lx .lx-r{opacity:1;transform:none}}
+
+/* ---------- فرم‌ها: هماهنگ با تم تیره و روشن (قبلاً در حالت تیره سفید دیده می‌شدند) ---------- */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+.calc select,.calc input{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:11px 14px;
+  transition:border-color .2s,box-shadow .2s}
+.calc select:focus,.calc input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,90,.2)}
+.selwrap select{box-shadow:0 10px 24px -14px rgba(184,138,46,.9);transition:transform .2s var(--lx-ease)}
+.selwrap select:hover{transform:translateY(-1px)}
+.calc .res{font-variant-numeric:tabular-nums}
+
+/* ---------- پایه‌ی مشترک: صفحه‌های داخلی این قواعد را نداشتند (حاشیه‌ی ۸ پیکسلی و لینک‌های آبی/بنفش زیرخط‌دار) ---------- */
+*,*::before,*::after{box-sizing:border-box}
+.tv{box-sizing:content-box}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+main p a,.faq p a,.callout a,.spec a,.sub a{color:var(--price);font-weight:600;text-decoration:underline;text-decoration-color:rgba(217,180,90,.5);text-underline-offset:4px}
+
+/* ---------- فونت محلی Vazirmatn ----------
+   فایل باید در /assets/fonts/Vazirmatn.woff2 باشد. تا آن موقع سایت از Vazirmatn گوگل و بعد فونت سیستم استفاده می‌کند.
+   (CSP همین حالا اجازه‌ی فونت هم‌دامنه را می‌دهد.) */
+/* بعد از گذاشتن فایل، این خط را از حالت کامنت دربیاورید:
+@font-face{font-family:"VazirLocal";font-weight:100 900;font-style:normal;font-display:swap;src:url("/assets/fonts/Vazirmatn.woff2") format("woff2")} */
