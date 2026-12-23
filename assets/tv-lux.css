@@ -1,6 +1,6 @@
 /* tv-lux.css — هماهنگی محیط نمودار با تم لوکس طلایی سایت (فقط رنگ و حس؛ منطق موتور نمودار دست‌نخورده)
    بوم نمودار رنگ‌هایش را از همین متغیرهای --tv-* می‌خواند، پس با تغییر متغیرها خودش هماهنگ می‌شود. */
-.tv{--tv-bg:#0e0c08;--tv-pane:#17130b;--tv-grid:#2b2416;--tv-ink:#ece3cc;--tv-mut:#988f76;--tv-hov:#262011;--tv-on:#d9b45a;
+.tv{--tv-bg:var(--bg,#0e0c08);--tv-pane:var(--card,#17130b);--tv-grid:var(--line,#2b2416);--tv-ink:var(--ink,#ece3cc);--tv-mut:var(--mut,#988f76);--tv-hov:rgba(217,180,90,.1);--tv-on:#d9b45a;
   height:min(82vh,840px);border-radius:20px;border-color:rgba(217,180,90,.38);
   box-shadow:0 0 0 1px rgba(217,180,90,.14),0 34px 80px -38px rgba(0,0,0,.95),0 0 90px -46px rgba(217,180,90,.55)}
 :root[data-theme="light"] .tv{--tv-bg:#fffdf8;--tv-pane:#f6efdd;--tv-grid:#e7dcc0;--tv-ink:#241c0a;--tv-mut:#7a6e50;--tv-hov:#f1e8cf;--tv-on:#b88a2e;

@@ -182,7 +182,7 @@ const PL={month:"ماهانه (۲۰۰ هزار)",quarter:"سه‌ماهه (۵۰�
 async function wk(path,body){
   if(!WK)throw new Error("آدرس Worker در assets/config.js (live) تنظیم نشده است");
   const r=await fetch(WK+path,{method:body?"POST":"GET",headers:{"Authorization":"Bearer "+tokv(),"X-Auth":"admin","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("خطا "+r.status));return j;
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error||("خطا "+r.status))+" ["+path+" ← "+r.status+"]");e.status=r.status;throw e}return j;
 }
 const esc2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fd=t=>new Date(t).toLocaleString("fa-IR");
@@ -206,4 +206,37 @@ document.addEventListener("click",async e=>{
 });
 $("subRef").onclick=subs;if(tokv())subs();
 if($("tok").value)refresh();
-</script></body></html>
+</script><script>
+/* ===== ورود به نمودار + عیب‌یابی (مرحله ۴) =====
+   قبلاً توکن فقط بعد از موفقیت «ثبت کار» ذخیره می‌شد؛ پس لینک نمودار بدون آن توکنی نداشت. حالا هنگام زدن لینک ذخیره می‌شود. */
+(function(){
+  const link=document.querySelector('a[href="/charts/"]');
+  function keep(){try{const t=tokv();if(!t)return false;sessionStorage.setItem("gt",t);const r=document.getElementById("rem");if(r&&r.checked)localStorage.setItem("gt",t);return true}catch(e){return false}}
+  if(link)link.addEventListener("click",function(e){if(!keep()){e.preventDefault();alert("اول توکن GitHub را در همین صفحه (کادر توکن بالا) وارد کنید، بعد دوباره این لینک را بزنید.")}});
+  const tk=document.getElementById("tok");if(tk)tk.addEventListener("change",keep);
+  if(!link)return;
+  const box=link.closest("p")||link.parentNode,btn=document.createElement("button");
+  btn.type="button";btn.id="diag";btn.textContent="عیب‌یابی ورود به نمودار";btn.style.marginTop="6px";
+  const out=document.createElement("pre");out.id="diagOut";out.style.cssText="white-space:pre-wrap;direction:ltr;text-align:left;font-size:12.5px;line-height:1.7;margin:8px 0 0;display:none";
+  box.parentNode.insertBefore(btn,box.nextSibling);btn.parentNode.insertBefore(out,btn.nextSibling);
+  btn.onclick=async function(){
+    const L=[];const say=s=>{L.push(s);out.textContent=L.join("\n");out.style.display="block"};
+    out.textContent="";const t=tokv();
+    if(!t){say("توکن وارد نشده است.");return}
+    say("Worker: "+(WK||"— (در assets/config.js مقدار live خالی است)"));
+    try{
+      const rr=await fetch("https://api.github.com/repos/"+(typeof C!=="undefined"&&C.repo?C.repo:"koroshpbi/koroshpbi.github.io"),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json"}});
+      const j=await rr.json().catch(()=>({}));
+      say("GitHub: "+rr.status+(rr.ok?" | write access: "+((j.permissions&&(j.permissions.push||j.permissions.admin))?"YES":"NO"):" | "+(j.message||"")));
+    }catch(e){say("GitHub: network error")}
+    if(!WK)return;
+    const H={Authorization:"Bearer "+t,"X-Auth":"admin"};
+    for(const [path,h] of [["/plans",{}],["/access",H],["/admin/requests",H],["/admin/users",H]]){
+      try{const r=await fetch(WK+path,{headers:h,cache:"no-store"});const tx=(await r.text()).slice(0,160);say("Worker "+path+": "+r.status+" "+tx)}
+      catch(e){say("Worker "+path+": network/CORS error")}
+    }
+    say("--- done");
+  };
+})();
+</script>
+</body></html>

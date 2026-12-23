@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-17-v14-m1-candles"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-22-v15-analysis-check"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -700,7 +700,59 @@ def read_panel(page, want, prev_name, prev_sig, min_wait=2200, max_wait=7000):
     return None, None, None, last_name
 
 
-def grab_analyses(page, prev, errors):
+
+# ---------------------------------------------------------------- اعتبارسنجی اعداد تحلیل با قیمت فعلی
+# پنل تحلیل منبع گاهی عددهای نماد قبلی را نشان می‌دهد (مثلاً مثقال با اعداد سکه امامی) یا واحدش فرق دارد (هزار تومان).
+# هر خوانش با قیمت فعلی همان نماد سنجیده می‌شود؛ اگر نخواند منتشر نمی‌شود (خوانش قبلیِ درست می‌ماند).
+EXTRA_KEYS = [("abshodeh", r"مثقال"), ("g18", r"طلای?\s*18|18\s*عیار"), ("ounce", r"انس|ounce|xau")]
+SCALES = (1, 1000, 0.001, 10, 0.1, 100, 0.01)
+FRAME_TOL = {"weekly": .25, "daily": .15, "h5": .10, "h1": .08, "default": .25}
+
+
+def price_key(label):
+    t = norm(label or "")
+    for key, pat in list(CHART_KEYS) + EXTRA_KEYS:
+        if re.search(pat, t):
+            return key
+    return None
+
+
+def fit_scale(p, cur, tol):
+    if not isinstance(p, (int, float)) or p <= 0 or not cur or cur <= 0:
+        return None
+    for k in SCALES:
+        if abs(p * k / cur - 1) <= tol:
+            return k
+    return None
+
+
+def check_frame(fr, key, ref, fid="default"):
+    """(درست؟، توضیح). اگر واحد فرق داشت (مثلاً هزار تومان) اعداد قیمتی همین‌جا به واحد قیمت‌های سایت برمی‌گردند."""
+    cur = (ref or {}).get(key)
+    if not key or not cur:
+        return True, "بدون مرجع قیمت"
+    tol = FRAME_TOL.get(fid, .25)
+    rows = [r for r in (fr.get("pivots") or []) if isinstance(r, dict) and r.get("p") is not None]
+    if not rows:
+        return True, "بدون نقطه‌ی محوری"
+    scales = {fit_scale(r.get("p"), cur, tol) for r in rows}
+    if None in scales or len(scales) != 1:
+        return False, f"محوری {rows[0].get('p')} با قیمت فعلی {cur} نمی‌خواند"
+    k = scales.pop()
+    if k != 1:
+        for r in fr.get("pivots") or []:
+            for f in ("s2", "s1", "p", "r1", "r2"):
+                if isinstance(r.get(f), (int, float)):
+                    r[f] = round(r[f] * k, 6)
+        for r in fr.get("ma") or []:
+            for kind in ("simple", "exp"):
+                if isinstance(r.get(kind), dict) and isinstance(r[kind].get("value"), (int, float)):
+                    r[kind]["value"] = round(r[kind]["value"] * k, 6)
+        fr["scale"] = k
+    return True, f"مقیاس {k}"
+
+
+def grab_analyses(page, prev, errors, ref=None):
     """همه‌ی نمادها × چهار تایم‌فریم (هفتگی، روزانه، ۵ ساعته، ۱ ساعته) را می‌خواند."""
     sel = find_symbol_select(page)
     if not sel:
@@ -746,6 +798,25 @@ def grab_analyses(page, prev, errors):
             errors[o["id"]] = "انتخاب نماد ممکن نشد: " + repr(e)[:100]
             continue
         base, sig, ck, last_name = read_panel(page, want, prev_name, prev_sig, min_wait=1500)
+        pkey = price_key(o["label"])
+        for attempt in range(2):                      # عددهای نماد قبلی؟ یک بار به نماد دیگری برو و برگرد
+            if not base:
+                break
+            okb, why = check_frame(base, pkey, ref, "default")
+            if okb:
+                break
+            print(f"  ⚠ {o['label']}: {why} (تلاش {attempt + 1})", flush=True)
+            try:
+                loc.select_option(index=opts[(o["k"] != opts[0]["k"]) and 0 or min(1, len(opts) - 1)]["k"], force=True, timeout=5000)
+                page.wait_for_timeout(1200)
+                loc.select_option(index=o["k"], force=True, timeout=5000)
+            except Exception:
+                pass
+            base, sig, ck, last_name = read_panel(page, want, "", None, min_wait=2500)
+        if base and not check_frame(base, pkey, ref, "default")[0]:
+            errors[o["id"]] = f"اعداد تحلیل «{o['label']}» با قیمت فعلی نمی‌خواند؛ منتشر نشد"
+            print("  ✗", errors[o["id"]], flush=True)
+            continue
         if not base:
             errors[o["id"]] = f"تحلیل «{o['label']}» بارگذاری نشد" + (f" (نام در پنل: {last_name})" if last_name else "")
             print("  ✗", errors[o["id"]], flush=True)
@@ -767,6 +838,10 @@ def grab_analyses(page, prev, errors):
             fr, fsig, fck, lname = read_panel(page, want, "", prev_sig)
             if not fr:
                 errors[f"{o['id']}/{fid}"] = "تحلیل این تایم‌فریم بارگذاری نشد" + (f" (نام در پنل: {lname})" if lname else "")
+                continue
+            okf, whyf = check_frame(fr, pkey, ref, fid)
+            if not okf:
+                errors[f"{o['id']}/{fid}"] = f"اعداد این تایم‌فریم نخواند: {whyf}"
                 continue
             prev_sig = fsig
             fr["captured_at"] = time.time()
@@ -1478,7 +1553,8 @@ def main():
         if mode in ("all", "analysis"):
             errors, analyses, cursor = {}, [], 0
             try:
-                analyses, cursor, _ = grab_analyses(pg, prev_an, errors)
+                ref = {k: v["toman"] for k, v in sanity(found)[0].items() if isinstance(v, dict) and v.get("toman")}
+                analyses, cursor, _ = grab_analyses(pg, prev_an, errors, ref)
             except Exception as e:
                 errors["_fatal"] = repr(e)[:200]
                 print("خطا در تحلیل:", repr(e)[:200], flush=True)

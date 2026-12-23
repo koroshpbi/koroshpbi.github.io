@@ -156,9 +156,11 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
 .vis .off span{color:var(--mut)}@keyframes pl{50%{opacity:.35}}
 </style>
 <link rel="stylesheet" href="assets/theme.css">
+<script src="assets/pal.js"></script>
 <link rel="stylesheet" href="assets/luxe.css?v=1">
 <link rel="stylesheet" href="assets/vendor/swiper-bundle.min.css">
 <link rel="stylesheet" href="assets/lux2.css?v=1">
+<link rel="stylesheet" href="assets/lux4.css?v=1">
 <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
@@ -252,7 +254,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:14px}
   <section id="market">
     <h2>قیمت لحظه‌ای بازار <span class="live" id="mkLive"><i></i><span id="mkAge">…</span></span></h2>
     <div class="mkbar"><div class="tabs" id="mkTabs" style="margin:0"></div><input id="mkQ" type="search" placeholder="جستجو در قیمت‌ها…"></div>
-    <div id="mkBox"><!--SNAPSHOT_START ts=1798006747--><div class="tw"><h3>قیمت‌های ثبت‌شده در <time datetime="2026-12-23T09:49:07.521823+03:30">۲ دی ۱۴۰۵، ساعت ۰۹:۴۹</time></h3><div class="sc"><table class="pt"><tbody><tr><td>طلای ۱۸ عیار (هر گرم)</td><td class="p">۲۵٬۰۲۴٬۲۴۰</td></tr><tr><td>آب‌شده (هر مثقال)</td><td class="p">۱۰۸٬۴۰۰٬۰۰۰</td></tr><tr><td>سکه امامی</td><td class="p">۲۵۲٬۰۰۰٬۰۰۰</td></tr><tr><td>سکه بهار آزادی</td><td class="p">۲۴۵٬۰۰۰٬۰۰۰</td></tr><tr><td>نیم‌سکه</td><td class="p">۱۳۱٬۰۰۰٬۰۰۰</td></tr><tr><td>ربع‌سکه</td><td class="p">۷۲٬۰۰۰٬۰۰۰</td></tr><tr><td>سکه گرمی</td><td class="p">۳۶٬۰۰۰٬۰۰۰</td></tr><tr><td>دلار آمریکا</td><td class="p">۲۹۰٬۱۴۰</td></tr><tr><td>دلار هرات</td><td class="p">۲۸۷٬۷۲۰</td></tr><tr><td>تتر</td><td class="p">۲۹۳٬۹۰۰</td></tr><tr><td>درهم امارات</td><td class="p">۷۹٬۷۸۰</td></tr><tr><td>اونس جهانی طلا ($)</td><td class="p">۳٬۵۹۲.۸</td></tr></tbody></table></div></div><!--SNAPSHOT_END--></div>
+    <div id="mkBox"><!--SNAPSHOT_START--><p class="note">در حال دریافت قیمت‌ها…</p><!--SNAPSHOT_END--></div>
   </section>
   <!-- LUX2-VITRINE-BEGIN -->
   <section class="lx-vit" id="vitrine" hidden aria-label="ویترین محصولات">
@@ -701,6 +703,7 @@ loadMarket();loadAn();setInterval(()=>{if(!document.hidden)loadMarket()},10000);
 </script>
 <script src="assets/site.js" defer></script>
 <script src="assets/luxe.js?v=1" defer></script>
+<script src="assets/lux4.js?v=1" defer></script>
 <script src="assets/vendor/motion.js" defer></script>
 <script src="assets/vendor/swiper-bundle.min.js" defer></script>
 <script src="assets/lux2.js?v=1" defer></script>

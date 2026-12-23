@@ -1,0 +1,102 @@
+/* ============================================================
+   lux4.css — مرحله‌ی ۴: ظاهر سینمایی، پالت‌های رنگی، هیرو، افکت‌های تعاملی
+   فقط ظاهر. بعد از luxe.css و lux2.css بارگذاری می‌شود. حذف این فایل سایت را به حالت قبل برمی‌گرداند.
+   ============================================================ */
+
+/* ---------- پالت‌های رنگی (حالت تیره). پیش‌فرض: زمرد؛ «کلاسیک» همان طلایی-مشکی قبلی است ---------- */
+:root[data-pal="emerald"][data-theme="dark"],
+:root[data-pal="ruby"][data-theme="dark"],
+:root[data-pal="midnight"][data-theme="dark"]{--lx-p:1}
+:root[data-pal="emerald"][data-theme="dark"]{--bg:#04100c;--card:#0a1c16;--line:#1b3a2f;--mut:#9db5a8;--tick:#020a07;--hero1:#0b2a1f;--hero2:#14452f;--glow:rgba(56,200,140,.14);--glass:rgba(9,26,21,.72);--ink:#f3f0e0;--meta:#cfdccb;--band:rgba(56,200,140,.045)}
+:root[data-pal="ruby"][data-theme="dark"]{--bg:#0e0508;--card:#1a0a0f;--line:#3b1a23;--mut:#b8a0a3;--tick:#070205;--hero1:#2b0d15;--hero2:#4a1322;--glow:rgba(225,80,105,.14);--glass:rgba(26,10,15,.72);--ink:#f7ecdf;--meta:#e3cfc9;--band:rgba(225,80,105,.045)}
+:root[data-pal="midnight"][data-theme="dark"]{--bg:#050a18;--card:#0b1429;--line:#1c2b4c;--mut:#9eabc6;--tick:#03060f;--hero1:#0d1d3f;--hero2:#16315f;--glow:rgba(90,140,255,.14);--glass:rgba(11,20,41,.72);--ink:#f1eee2;--meta:#cdd5e6;--band:rgba(90,140,255,.045)}
+@media (prefers-color-scheme:dark){
+  :root[data-pal="emerald"]:not([data-theme="light"]){--bg:#04100c;--card:#0a1c16;--line:#1b3a2f;--mut:#9db5a8;--tick:#020a07;--hero1:#0b2a1f;--hero2:#14452f;--glow:rgba(56,200,140,.14);--glass:rgba(9,26,21,.72);--ink:#f3f0e0;--meta:#cfdccb;--band:rgba(56,200,140,.045)}
+  :root[data-pal="ruby"]:not([data-theme="light"]){--bg:#0e0508;--card:#1a0a0f;--line:#3b1a23;--mut:#b8a0a3;--tick:#070205;--hero1:#2b0d15;--hero2:#4a1322;--glow:rgba(225,80,105,.14);--glass:rgba(26,10,15,.72);--ink:#f7ecdf;--meta:#e3cfc9;--band:rgba(225,80,105,.045)}
+  :root[data-pal="midnight"]:not([data-theme="light"]){--bg:#050a18;--card:#0b1429;--line:#1c2b4c;--mut:#9eabc6;--tick:#03060f;--hero1:#0d1d3f;--hero2:#16315f;--glow:rgba(90,140,255,.14);--glass:rgba(11,20,41,.72);--ink:#f1eee2;--meta:#cdd5e6;--band:rgba(90,140,255,.045)}
+}
+:root{--band:rgba(217,180,90,.04)}
+
+/* ---------- هیرو سینمایی ---------- */
+.hero{min-height:clamp(620px,94vh,920px);display:flex;flex-direction:column;position:relative;isolation:isolate}
+.hero .hero-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:clamp(26px,6vh,72px)}
+.hero h1{margin:6px 0 4px;line-height:1.2}
+.hero h1{max-width:100%}
+.hero h1 .l1{display:block;white-space:nowrap;padding-inline:.18em;font-size:clamp(46px,9.4vw,120px);font-weight:900;line-height:1.12;letter-spacing:-1.5px;filter:drop-shadow(0 12px 44px rgba(217,180,90,.38))}
+.hero h1 .l2{display:block;font-size:clamp(20px,3.8vw,40px);font-weight:700;margin-top:2px;opacity:.96}
+.hero .kicker{font-size:13px;padding:7px 18px}
+.hero .lead{max-width:640px;font-size:clamp(15px,2.2vw,18.5px)}
+.hero .cta{margin-top:8px}
+.hero .cta .btn{padding:15px 28px;font-size:16px}
+.hero .trust{padding-bottom:30px}
+.trust{gap:12px}
+.trust span{padding:12px 18px;border-radius:16px;background:var(--glass);border:1px solid rgba(217,180,90,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13.5px;box-shadow:0 14px 34px -22px rgba(0,0,0,.8)}
+/* ورود پله‌ای محتوای هیرو (CSS خالص؛ بدون پرش) */
+.hero .hero-in>*{animation:lx-rise .9s cubic-bezier(.22,.61,.36,1) both}
+.hero .hero-in>*:nth-child(1){animation-delay:.05s}.hero .hero-in>*:nth-child(2){animation-delay:.18s}.hero .hero-in>*:nth-child(3){animation-delay:.3s}
+.hero .hero-in>*:nth-child(4){animation-delay:.4s}.hero .hero-in>*:nth-child(5){animation-delay:.5s}
+.hero .trust span{animation:lx-rise .9s cubic-bezier(.22,.61,.36,1) both}
+.hero .trust span:nth-child(1){animation-delay:.6s}.hero .trust span:nth-child(2){animation-delay:.7s}.hero .trust span:nth-child(3){animation-delay:.8s}.hero .trust span:nth-child(4){animation-delay:.9s}
+@keyframes lx-rise{from{opacity:0;transform:translateY(34px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+/* گرد و غبار طلایی + نورهای شناور */
+.lx-dust{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.lx-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:-1;opacity:.55}
+.lx-orb.o1{width:46vmax;height:46vmax;inset-block-start:-18vmax;inset-inline-end:-12vmax;background:radial-gradient(circle,rgba(217,180,90,.55),transparent 65%);animation:lx-float 16s ease-in-out infinite}
+.lx-orb.o2{width:38vmax;height:38vmax;inset-block-end:-14vmax;inset-inline-start:-14vmax;background:radial-gradient(circle,var(--glow),transparent 66%);opacity:1;animation:lx-float 21s ease-in-out -6s infinite reverse}
+@keyframes lx-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vmax,3vmax) scale(1.12)}}
+
+/* ---------- عنوان‌ها و بخش‌ها ---------- */
+main>section>h2{font-size:clamp(26px,4.6vw,44px);font-weight:900;letter-spacing:-.4px}
+main>section>h2::before{content:"◆";color:var(--gold);font-size:.38em;margin-inline-end:14px;vertical-align:middle;opacity:.9}
+main>section+section::before{content:"";display:block;height:1px;margin:0 auto 34px;max-width:620px;background:linear-gradient(90deg,transparent,rgba(217,180,90,.55),transparent)}
+.sub{font-size:clamp(14.5px,1.9vw,16.5px)}
+main>section:nth-of-type(even){background:radial-gradient(70% 60% at 50% 0%,var(--band),transparent 75%)}
+
+/* ---------- کارت‌ها: نور دنبال‌کننده‌ی ماوس و تیلت سه‌بعدی ---------- */
+.card,.fcard,.box,.tw,.scard,.pd-rc{position:relative}
+.card::after,.fcard::after,.pd-rc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(217,180,90,.2),transparent 62%)}
+.card:hover::after,.fcard:hover::after,.pd-rc:hover::after{opacity:1}
+.card{transform-style:preserve-3d;will-change:transform}
+.card:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px)}
+.card .pic{transform:translateZ(0)}
+.fcard{padding-block:26px}
+.fcard .ic{width:56px;height:56px;border-radius:18px}
+#services .fgrid{counter-reset:svc}
+#services .fcard{counter-increment:svc}
+#services .fcard h3::before{content:counter(svc,decimal-leading-zero) " ";font-size:.7em;font-weight:800;color:var(--gold);opacity:.7;margin-inline-end:8px;font-feature-settings:"tnum"}
+
+/* ---------- نوار قیمت بالا و هدر ---------- */
+.tick{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:rgba(217,180,90,.35)}
+.topbar{padding-top:18px}
+
+/* ---------- انتخاب پالت رنگی ---------- */
+.lx-pal{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;padding:0;cursor:pointer;flex:none;color:var(--gold);background:var(--glass);border:1px solid var(--line);transition:transform .3s var(--lx-ease)}
+.lx-pal:hover{transform:rotate(-12deg) scale(1.06)}
+.lx-pal .lc{width:19px;height:19px}
+.lx-palpop{position:absolute;inset-block-start:calc(100% + 8px);inset-inline-start:16px;z-index:60;width:min(290px,calc(100vw - 32px));padding:14px;border-radius:20px;
+  background:var(--card);border:1px solid rgba(217,180,90,.4);box-shadow:0 30px 70px -30px rgba(0,0,0,.95);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transition:opacity .25s,transform .25s var(--lx-ease),visibility .25s}
+.lx-palpop.on{opacity:1;visibility:visible;transform:none}
+.lx-palpop h4{margin:0 0 10px;font-size:13.5px;color:var(--mut);font-weight:700}
+.lx-palpop .row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lx-palpop button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink);background:transparent;border:1px solid var(--line);transition:border-color .2s,background .2s}
+.lx-palpop button:hover{border-color:var(--gold)}
+.lx-palpop button[aria-pressed="true"]{border-color:var(--gold);background:rgba(217,180,90,.12)}
+.lx-palpop i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 0 0 2px rgba(217,180,90,.5)}
+.lx-palpop i.gold{background:linear-gradient(135deg,#0b0a08 45%,#d9b45a 46%)}
+.lx-palpop i.emerald{background:linear-gradient(135deg,#0a2a1e 45%,#d9b45a 46%)}
+.lx-palpop i.ruby{background:linear-gradient(135deg,#3a0f1a 45%,#d9b45a 46%)}
+.lx-palpop i.midnight{background:linear-gradient(135deg,#102552 45%,#d9b45a 46%)}
+.lx-palpop p{margin:10px 2px 0;font-size:12px;color:var(--mut);line-height:1.8}
+
+@media(max-width:760px){
+  .hero{min-height:clamp(560px,88vh,820px)}
+  .hero .cta .btn{padding:13px 22px;font-size:15px}
+  .lx-palpop{inset-inline-start:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero .hero-in>*,.hero .trust span{animation:none!important}
+  .lx-orb{animation:none!important}
+  .card:hover{transform:translateY(-6px)}
+}
+@media print{.lx-dust,.lx-orb,.lx-pal,.lx-palpop{display:none!important}}
