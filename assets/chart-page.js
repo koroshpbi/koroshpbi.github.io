@@ -3,10 +3,11 @@
   var $=function(id){return document.getElementById(id)};
   var W=(typeof C!=="undefined"&&C.live)?C.live.replace(/\/$/,""):"";
   var fa=function(n){return Number(n).toLocaleString("fa-IR")};
+  var FREE=true;   /* فعلاً نمودار برای همه رایگان است؛ برای اشتراک پولی false (و CHART_FREE=false در Worker) */
   var auth=null,prices={},app=null;
   function adminTok(){try{return sessionStorage.getItem("gt")||localStorage.getItem("gt")||""}catch(e){return""}}
   function userTok(){try{return localStorage.getItem("kt")||""}catch(e){return""}}
-  function hdr(a){return a.admin?{"Authorization":"Bearer "+a.token,"X-Auth":"admin"}:{"Authorization":"Bearer "+a.token}}
+  function hdr(a){if(!a.token)return {};return a.admin?{"Authorization":"Bearer "+a.token,"X-Auth":"admin"}:{"Authorization":"Bearer "+a.token}}
   function api(path,o){o=o||{};var h=o.headers||{};if(o.body){h["Content-Type"]="application/json"}
     return fetch(W+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:"no-store"}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{s:r.status,j:j}})})}
   function show(id){["authBox","appBox","noServer"].forEach(function(x){if($(x))$(x).hidden=(x!==id)})}
@@ -15,6 +16,7 @@
   /* 1) مدیر؟  2) مشترک؟  3) ورود/خرید */
   (function boot(){
     var at=adminTok();
+    if(FREE){start(at?{admin:true,token:at}:{free:true,token:""});return}
     var tryUser=function(){var ut=userTok();if(!ut)return authUI();api("/access",{headers:hdr({token:ut})}).then(function(r){if(r.j.mode==="user")start({token:ut,name:r.j.name,expires:r.j.expires});else{try{localStorage.removeItem("kt")}catch(e){}authUI()}}).catch(authUI)};
     var WHY={no_push:"این توکن به مخزن اجازه‌ی نوشتن ندارد (توکن کلاسیک با دسترسی repo یا توکن جدید با Contents: Read and write لازم است).",github_401:"گیت‌هاب توکن را نپذیرفت؛ منقضی یا اشتباه است.",github_403:"گیت‌هاب توکن را رد کرد (محدودیت یا دسترسی).",github_404:"توکن به این مخزن دسترسی ندارد.",github_unreachable:"Worker به گیت‌هاب وصل نشد؛ کمی بعد دوباره امتحان کنید.",no_token:"توکن مدیر ذخیره نشده است."};
     var adminFail=function(m){window.__adminMsg=m;tryUser()};
@@ -48,8 +50,8 @@
 
   function start(a){
     auth=a;show("appBox");
-    var info=a.admin?"ورود مدیر (رایگان)":("اشتراک فعال تا "+new Date(a.expires).toLocaleDateString("fa-IR")+" · "+(a.name||""));
-    $("who").textContent=info;$("logout").hidden=!!a.admin;
+    var info=a.free?"نمودار رایگان":a.admin?"ورود مدیر (رایگان)":("اشتراک فعال تا "+new Date(a.expires).toLocaleDateString("fa-IR")+" · "+(a.name||""));
+    $("who").textContent=info;$("logout").hidden=!!a.admin||!!a.free;
     api("/symbols").then(function(r){var syms=r.j.symbols||[];
       if(!syms.length){$("chart").innerHTML='<div class="callout">داده‌ی نمودار هنوز آماده نیست؛ بعد از اولین اجرای جمع‌آوری داده دوباره سر بزنید.</div>';return}
       app=KTV.mount($("chart"),{symbols:syms,initial:syms[0].key,prices:function(){return prices},

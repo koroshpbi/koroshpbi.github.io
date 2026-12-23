@@ -10,6 +10,7 @@ const NAMES = { usd: "دلار آمریکا", herat: "دلار هرات", aed: "
   abshodeh: "آب‌شده (مثقال)", sekkeh: "سکه امامی", bahar: "سکه بهار آزادی", nim: "نیم‌سکه", rob: "ربع‌سکه",
   gerami: "سکه گرمی", ounce: "اونس جهانی طلا ($)" };
 const MAX_SESSIONS = 3;
+const CHART_FREE = true;   /* فعلاً نمودار برای همه رایگان است. برای برگرداندن اشتراک پولی: false */
 const adminCache = new Map();
 
 const cors = (req) => {
@@ -219,6 +220,7 @@ export default {
       }
       if (p === "/access" && req.method === "GET") {
         if (await isAdmin(req, env)) return json({ mode: "admin" }, req);
+        if (CHART_FREE) return json({ mode: "free" }, req);
         if (adminWhy) return json({ mode: "none", why: adminWhy }, req, 401);
         const u = await sessionUser(req, env);
         return u ? json({ mode: "user", name: u.name, expires: u.expires }, req) : json({ mode: "none" }, req, 401);
@@ -226,7 +228,7 @@ export default {
       if (p === "/chart" && req.method === "GET") {
         const key = url.searchParams.get("key") || "";
         if (!/^[a-z0-9_]{1,20}$/.test(key)) return json({ error: "bad key" }, req, 400);
-        if (!(await isAdmin(req, env)) && !(await sessionUser(req, env))) return json({ error: "نیاز به اشتراک" }, req, 401);
+        if (!CHART_FREE && !(await isAdmin(req, env)) && !(await sessionUser(req, env))) return json({ error: "نیاز به اشتراک" }, req, 401);
         return json(await chartPayload(env, key), req);
       }
       /* ---------- مدیریت (با توکن GitHub مخزن) ---------- */
