@@ -2,7 +2,7 @@
 const C={
   shop:"جواهری کورش | طلای پنجه‌باشی",
   ig:"panjehbashi_gold", tgChannel:"kouroshjewelery",
-  live:"https//koroshpbi-live.pbicyrus.workers.dev",
+  live:"https://koroshpbi-live.pbicyrus.workers.dev",
   buyCut:150000,
   notice:"توجه: قیمت‌های این سایت تقریبی‌اند و ممکن است در لحظه‌ی خرید اندکی تفاوت داشته باشند. برای اطلاع از قیمت دقیق و نهایی، همین حالا در تلگرام به ما پیام بدهید: @koroshpbi",
   phone:"+989181617968", phoneShow:"۰۹۱۸ ۱۶۱ ۷۹۶۸",
