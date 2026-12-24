@@ -44,7 +44,14 @@ function heikin(b){var o=[],pO=null,pC=null;for(var i=0;i<b.length;i++){var x=b[
 
 /* ---------- تجمیع کندل ---------- */
 function aggregate(bars,keyFn){var out=[],cur=null,ck=null;for(var i=0;i<bars.length;i++){var b=bars[i],k=keyFn(b[0]);if(k!==ck){cur=[b[0],b[1],b[2],b[3],b[4]];out.push(cur);ck=k}else{cur[2]=Math.max(cur[2],b[2]);cur[3]=Math.min(cur[3],b[3]);cur[4]=b[4]}}return out}
-function tfBars(tf,src){var b=(src&&src[tf.src])||[];if(!b.length)return[];if(!tf.agg)return b.map(function(x){return x.slice(0,5)});
+function tfBars(tf,src){var b=(src&&src[tf.src])||[];
+  if(!b.length&&src){ /* داده‌ی چارت منبع هنوز نیامده؟ از کندل‌های ریزتر خودمان بساز */
+    var m5=src.m5||[],m1=src.m1||[],fine=m5.length?m5:m1;
+    if(tf.src==="m5"&&!m5.length&&m1.length)b=aggregate(m1,function(t){return Math.floor(t/300000)});
+    else if(tf.src==="h1"&&fine.length)b=aggregate(fine,function(t){return Math.floor(t/3600000)});
+    else if(tf.src==="d1"&&fine.length)b=aggregate(fine,function(t){return Math.floor((t+TEH)/86400000)});
+  }
+  if(!b.length)return[];if(!tf.agg)return b.map(function(x){return x.slice(0,5)});
   if(tf.agg==="h4")return aggregate(b,function(t){return Math.floor((t+TEH)/14400000)});
   if(tf.agg==="jm")return aggregate(b,jmKey);
   return aggregate(b,function(t){return Math.floor(t/tf.ms)})}
@@ -111,12 +118,17 @@ function mount(root,opt){
     try{S.draws=JSON.parse(localStorage.getItem("tv-d-"+key)||"[]")}catch(e){S.draws=[]}
     try{S.alerts=JSON.parse(localStorage.getItem("tv-a-"+key)||"[]")}catch(e){S.alerts=[]}
     S.undo=[];S.redo=[];
-    opt.load(key).then(function(src){S.src=src||{};rebuild(true)}).catch(function(){msg.hidden=false;msg.textContent="بارگذاری داده‌ی نمودار ممکن نشد."});
+    opt.load(key).then(function(src){S.src=src||{};S._first=true;rebuild(true)}).catch(function(){msg.hidden=false;msg.textContent="بارگذاری داده‌ی نمودار ممکن نشد."});
     saveSet();syncUI();renderWatch();
   }
   function rebuild(reset){
     S.raw=tfBars(tfObj(),S.src);
     if(S.live)applyLive(S.live.p,S.live.t,true);
+    if(!S.raw.length&&S._first){S._first=false;
+      var ord=["h1","m5","m1","m15","m30","h4","d1","w1","M1"];
+      for(var q=0;q<ord.length;q++){var tt=TFS.filter(function(x){return x.id===ord[q]})[0];
+        if(tt&&tfBars(tt,S.src).length){S.tf=tt.id;syncUI();toast("برای این نماد فعلاً کندل «"+tt.l+"» موجود است");return rebuild(true)}}}
+    S._first=false;
     if(!S.raw.length){msg.hidden=false;msg.textContent="داده‌ی این نماد در این تایم‌فریم هنوز آماده نیست؛ پس از جمع‌آوری داده نمایش داده می‌شود.";S.bars=[];draw();return}
     msg.hidden=true;
     if(reset){var w=Math.max(200,cv.clientWidth-80);S.barW=Math.max(5,Math.min(14,w/Math.min(130,Math.max(S.raw.length,30))));S.from=Math.max(-3,S.raw.length-Math.floor(w/S.barW)+8)}

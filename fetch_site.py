@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright
 
 # سایت‌ها به ترتیب امتحان می‌شوند. اجرای GitHub Actions خارج از ایران است؛ فیلتر بودن یک سایت
 # در ایران روی آن اثری ندارد. اگر سایتی ربات خارجی را نپذیرد، سایت بعدی امتحان می‌شود.
-VERSION = "2026-12-22-v15-analysis-check"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
+VERSION = "2026-12-23-v16-analysis-fresh"      # در لاگ چاپ می‌شود تا معلوم باشد نسخه‌ی جدید اجرا شده
 SOURCES = [u.strip() for u in (os.environ.get("SOURCE_URL") or "").split(",") if u.strip()] or [
     "https://www.navasanplus.net/", "https://www.navasan.net/"]
 STALE_MIN = 180                                           # قیمت قدیمی‌تر از این «کهنه» است
@@ -668,10 +668,12 @@ def wait_frame_active(page, fid, ms=3000):
     return False
 
 
-def read_panel(page, want, prev_name, prev_sig, min_wait=2200, max_wait=7000):
-    """منتظر می‌ماند پنل تحلیلِ «همین نماد» کامل شود و دو بار پشت‌سرهم یکسان بخوانَد.
-    تا وقتی عدد‌ها با خوانش قبلی فرق نکرده، حداقل min_wait صبر می‌کند (تا داده‌ی بازه‌ی قبلی ثبت نشود)."""
-    t0, last_sig, stable, last_name = time.time(), None, 0, None
+def read_panel(page, want, prev_name, prev_sig, min_wait=2200, max_wait=12000, validate=None, require_change=True):
+    """منتظر می‌ماند پنل تحلیلِ «همین نماد/همین بازه» واقعاً تازه شود و دو بار پشت‌سرهم یکسان بخوانَد.
+    مشکل قبلی: منبع گاهی بیش از چند ثانیه عدد‌های نماد یا بازه‌ی قبلی را نشان می‌دهد و فقط «گذشتن زمان» کافی نبود.
+    حالا خوانش فقط وقتی پذیرفته می‌شود که (۱) با خوانش قبلی فرق کرده باشد (مگر تغییری انتظار نرود) و
+    (۲) با قیمت فعلی همین نماد بخواند (validate). در غیر این صورت صبر می‌کند و در نهایت None برمی‌گرداند."""
+    t0, last_sig, stable, last_name, why = time.time(), None, 0, None, ""
     while (time.time() - t0) * 1000 < max_wait:
         page.wait_for_timeout(450)
         try:
@@ -690,15 +692,26 @@ def read_panel(page, want, prev_name, prev_sig, min_wait=2200, max_wait=7000):
         sig = json.dumps([a["pivots"], a["indicators"], a["ma"]], sort_keys=True, ensure_ascii=False)
         stable = stable + 1 if sig == last_sig else 1
         last_sig = sig
-        if stable >= 2 and (sig != prev_sig or (time.time() - t0) * 1000 >= min_wait):
-            try:
-                full = analysis_from(page.evaluate(JS))       # نسخه‌ی کامل (با فونت‌ها برای جمع‌بندی)
-            except Exception:
+        if stable < 2:
+            continue
+        changed = sig != prev_sig
+        if require_change and not changed:
+            why = "تغییری نسبت به خوانش قبلی نکرده"
+            continue
+        if not require_change and not changed and (time.time() - t0) * 1000 < min_wait:
+            continue
+        if validate is not None:
+            ok, vwhy = validate(a)
+            if not ok:
+                why = vwhy
                 continue
-            if full and sym_key(full.get("name") or "") == ck:
-                return full, sig, ck, None
-    return None, None, None, last_name
-
+        try:
+            full = analysis_from(page.evaluate(JS))           # نسخه‌ی کامل (با فونت‌ها برای جمع‌بندی)
+        except Exception:
+            continue
+        if full and sym_key(full.get("name") or "") == ck:
+            return full, sig, ck, None
+    return None, None, None, (last_name or "") + ((" | " + why) if why else "")
 
 
 # ---------------------------------------------------------------- اعتبارسنجی اعداد تحلیل با قیمت فعلی
@@ -752,6 +765,12 @@ def check_frame(fr, key, ref, fid="default"):
     return True, f"مقیاس {k}"
 
 
+def frame_ok(fr, key, ref, fid):
+    """مثل check_frame ولی چیزی را تغییر نمی‌دهد (برای تصمیم‌گیری هنگام انتظار)."""
+    import copy
+    return check_frame(copy.deepcopy(fr), key, ref, fid)
+
+
 def grab_analyses(page, prev, errors, ref=None):
     """همه‌ی نمادها × چهار تایم‌فریم (هفتگی، روزانه، ۵ ساعته، ۱ ساعته) را می‌خواند."""
     sel = find_symbol_select(page)
@@ -797,8 +816,8 @@ def grab_analyses(page, prev, errors, ref=None):
         except Exception as e:
             errors[o["id"]] = "انتخاب نماد ممکن نشد: " + repr(e)[:100]
             continue
-        base, sig, ck, last_name = read_panel(page, want, prev_name, prev_sig, min_wait=1500)
         pkey = price_key(o["label"])
+        base, sig, ck, last_name = read_panel(page, want, prev_name, prev_sig, validate=lambda a: frame_ok(a, pkey, ref, "default"))
         for attempt in range(2):                      # عددهای نماد قبلی؟ یک بار به نماد دیگری برو و برگرد
             if not base:
                 break
@@ -812,7 +831,7 @@ def grab_analyses(page, prev, errors, ref=None):
                 loc.select_option(index=o["k"], force=True, timeout=5000)
             except Exception:
                 pass
-            base, sig, ck, last_name = read_panel(page, want, "", None, min_wait=2500)
+            base, sig, ck, last_name = read_panel(page, want, "", None, validate=lambda a: frame_ok(a, pkey, ref, "default"))
         if base and not check_frame(base, pkey, ref, "default")[0]:
             errors[o["id"]] = f"اعداد تحلیل «{o['label']}» با قیمت فعلی نمی‌خواند؛ منتشر نشد"
             print("  ✗", errors[o["id"]], flush=True)
@@ -827,6 +846,10 @@ def grab_analyses(page, prev, errors, ref=None):
         for fid, _ in FRAMES:
             if time.time() > t_end + 40:              # فرصت اضافه برای تمام کردن همین نماد
                 break
+            try:
+                act_before = frame_id((page.evaluate(ACTIVE_JS) or {}).get("active") or "")
+            except Exception:
+                act_before = None
             if not click_frame(page, fid):
                 errors[f"{o['id']}/{fid}"] = "دکمه‌ی تایم‌فریم پیدا نشد"
                 frames_ok = frames_ok or False
@@ -835,7 +858,8 @@ def grab_analyses(page, prev, errors, ref=None):
             if not wait_frame_active(page, fid):
                 errors[f"{o['id']}/{fid}"] = "دکمه‌ی تایم‌فریم فعال نشد"
                 continue
-            fr, fsig, fck, lname = read_panel(page, want, "", prev_sig)
+            fr, fsig, fck, lname = read_panel(page, want, "", prev_sig, validate=lambda a, _f=fid: frame_ok(a, pkey, ref, _f),
+                                              require_change=(act_before != fid))
             if not fr:
                 errors[f"{o['id']}/{fid}"] = "تحلیل این تایم‌فریم بارگذاری نشد" + (f" (نام در پنل: {lname})" if lname else "")
                 continue
