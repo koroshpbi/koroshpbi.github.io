@@ -93,23 +93,40 @@ const cleanBar = (x) => {
   return [Math.floor(t / 60000) * 60000, o, Math.max(h, o, c), Math.min(l, o, c), c];
 };
 
+const FIT_SCALES = [1, 1000, 0.001, 10, 0.1, 100, 0.01];
+/* کندل‌های منبع گاهی به واحد دیگری‌اند (هزار تومان/ریال). با قیمت زنده‌ی همان نماد سنجیده و در صورت لزوم هم‌واحد می‌شوند. */
+function fitBars(b, ref) {
+  if (!b || !b.length) return null;
+  if (!ref) return { bars: b, scale: 1 };
+  const last = b[b.length - 1][4];
+  const r1 = last / ref;
+  if (r1 > 0.6 && r1 < 1.6) return { bars: b, scale: 1 };
+  for (const s of FIT_SCALES.slice(1)) {
+    const r = (last * s) / ref;
+    if (r > 0.7 && r < 1.4) return { bars: b.map((x) => [x[0], x[1] * s, x[2] * s, x[3] * s, x[4] * s]), scale: s };
+  }
+  return null;
+}
 async function chartPayload(env, key) {
   const get = async (kind) => { const r = await env.DB.prepare("SELECT data, ts FROM chartdata WHERE key=? AND kind=?").bind(key, kind).first(); return r ? { d: JSON.parse(r.data), ts: r.ts } : null; };
   const [src, own, m5] = await Promise.all([get("src"), get("own"), get("m5")]);
   const live = await env.DB.prepare("SELECT data FROM live WHERE id=1").first();
   let ref = 0; try { ref = JSON.parse(live.data)[key].toman; } catch (e) {}
-  const ok = (b) => { if (!b || !b.length) return false; if (!ref) return true; const r = b[b.length - 1][4] / ref; return r > 0.6 && r < 1.6; };
   const rows = await env.DB.prepare("SELECT data FROM chartdata WHERE key=? AND kind LIKE 'm1:%' ORDER BY kind DESC LIMIT ?").bind(key, M1_SEND_DAYS).all();
   let m1 = [];
   for (const r of (rows.results || []).reverse()) { try { m1 = m1.concat(JSON.parse(r.data)); } catch (e) {} }
-  if (!ok(m1)) m1 = [];
+  const info = { ref, scales: {}, raw: { m1: m1.length, m5: ((m5 && m5.d.m5) || []).length, src: {}, own: {} } };
+  const f1 = fitBars(m1, ref); m1 = f1 ? f1.bars : []; if (m1.length) info.scales.m1 = f1.scale;
   const tf = {};
   for (const k of ["h1", "d1", "w1"]) {
-    if (src && ok(src.d[k])) tf[k] = src.d[k]; else if (own && ok(own.d[k])) tf[k] = own.d[k];
+    info.raw.src[k] = src && src.d[k] ? src.d[k].length : 0; info.raw.own[k] = own && own.d[k] ? own.d[k].length : 0;
+    const a = src && fitBars(src.d[k], ref), b2 = !a && own && fitBars(own.d[k], ref), f = a || b2;
+    if (f) { tf[k] = f.bars; info.scales[k] = f.scale; }
   }
   let m5bars = (m5 && m5.d.m5) || [];
+  const f5 = fitBars(m5bars, ref); m5bars = f5 ? f5.bars : []; if (m5bars.length) info.scales.m5 = f5.scale;
   if (m1.length) m5bars = mergeBars(m5bars, aggBars(m1, 300000));      // کندل ۵ دقیقه‌ای دقیق از روی کندل‌های ۱ دقیقه‌ای
-  return { key, name: NAMES[key] || key, tf, m1, m5: m5bars, updated: Math.max(src ? src.ts : 0, m5 ? m5.ts : 0, m1.length ? m1[m1.length - 1][0] : 0) };
+  return { key, name: NAMES[key] || key, tf, m1, m5: m5bars, info, updated: Math.max(src ? src.ts : 0, m5 ? m5.ts : 0, m1.length ? m1[m1.length - 1][0] : 0) };
 }
 
 export default {
@@ -184,6 +201,12 @@ export default {
       /* ---------- اشتراک و ورود ---------- */
       if (p === "/plans" && req.method === "GET")
         return json({ plans: Object.entries(PLANS).map(([id, v]) => ({ id, ...v })), card: { number: env.CARD_NUMBER || "", owner: env.CARD_OWNER || "", bank: env.CARD_BANK || "" } }, req);
+      if (p === "/chartinfo" && req.method === "GET") {                 /* عیب‌یابی: فقط تعداد کندل‌ها و واحد؛ داده‌ی نمودار را نشان نمی‌دهد */
+        const k = (url.searchParams.get("key") || "usd").replace(/[^a-z0-9_]/g, "");
+        const c = await chartPayload(env, k), n = (a) => (a || []).length, lt = (a) => (a && a.length ? a[a.length - 1][0] : null);
+        return json({ key: k, live_price: c.info.ref, scale_applied: c.info.scales, raw_counts: c.info.raw,
+          served: { h1: n(c.tf.h1), d1: n(c.tf.d1), w1: n(c.tf.w1), m5: n(c.m5), m1: n(c.m1) }, last_bar_ms: { m5: lt(c.m5), m1: lt(c.m1), h1: lt(c.tf.h1) }, free: CHART_FREE }, req);
+      }
       if (p === "/symbols" && req.method === "GET") {
         const r = await env.DB.prepare("SELECT DISTINCT key FROM chartdata").all();
         const keys = (r.results || []).map((x) => x.key), order = Object.keys(NAMES);
