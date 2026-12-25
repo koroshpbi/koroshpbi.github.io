@@ -52,13 +52,18 @@
     auth=a;show("appBox");
     var info=a.free?"نمودار رایگان":a.admin?"ورود مدیر (رایگان)":("اشتراک فعال تا "+new Date(a.expires).toLocaleDateString("fa-IR")+" · "+(a.name||""));
     $("who").textContent=info;$("logout").hidden=!!a.admin||!!a.free;
-    api("/symbols").then(function(r){var syms=r.j.symbols||[];
-      if(!syms.length){$("chart").innerHTML='<div class="callout">داده‌ی نمودار هنوز آماده نیست؛ بعد از اولین اجرای جمع‌آوری داده دوباره سر بزنید.</div>';return}
+    var FB=[["usd","دلار آمریکا"],["herat","دلار هرات"],["aed","درهم امارات"],["usdt","تتر"],["g18","طلای ۱۸ عیار (هر گرم)"],["abshodeh","آب‌شده (مثقال)"],["sekkeh","سکه امامی"],["bahar","سکه بهار آزادی"],["nim","نیم‌سکه"],["rob","ربع‌سکه"],["gerami","سکه گرمی"],["ounce","اونس جهانی طلا"]].map(function(x){return{key:x[0],name:x[1]}});
+    var go=function(syms,note){
       app=KTV.mount($("chart"),{symbols:syms,initial:syms[0].key,prices:function(){return prices},
         load:function(key){return api("/chart?key="+encodeURIComponent(key),{headers:hdr(a)}).then(function(r){
           if(r.s===401){auth=null;try{localStorage.removeItem("kt")}catch(e){}authUI();throw 0}
           var src=r.j.tf||{};src.m5=r.j.m5||[];src.m1=r.j.m1||[];return src})}});
-      pull();setInterval(function(){if(!document.hidden)pull()},4000)});
+      if(note)$("who").textContent+=" · "+note;
+      pull();setInterval(function(){if(!document.hidden)pull()},4000)};
+    /* اگر فهرست نمادها نیامد (خالی یا خطا)، با فهرست پیش‌فرض ادامه بده؛ داده‌ی هر نماد جداگانه خوانده می‌شود */
+    api("/symbols").then(function(r){var syms=r.j.symbols||[];
+      if(syms.length)go(syms);else go(FB,"فهرست نمادها از سرور نیامد؛ فهرست پیش‌فرض (HTTP "+r.s+")")
+    }).catch(function(){go(FB,"ارتباط با سرور برقرار نشد؛ فهرست پیش‌فرض")});
   }
   function pull(){fetch(W+"/prices",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
     if(!j||!j.prices||!app)return;prices=j.prices;var p=prices[app.state.key];
